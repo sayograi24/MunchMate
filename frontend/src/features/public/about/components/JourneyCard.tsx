@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ClipboardList, CreditCard, FileText, Package, Truck, Wrench } from 'lucide-react'
+import { ArrowRight, ClipboardList, FileText, Package, Truck, Wrench } from 'lucide-react'
 
 const journey = [
   { icon: ClipboardList, title: 'Enquiries', text: 'Tell us which machines you are interested in.' },
   { icon: FileText, title: 'Quotations', text: 'Review itemised prices and respond online.' },
-  { icon: Package, title: 'Orders', text: 'Accept a quotation to place your order.' },
-  { icon: CreditCard, title: 'Payments', text: 'Pay securely with a Fonepay QR code.' },
-  { icon: Truck, title: 'Delivery', text: 'Follow your machines until they arrive.' },
+  { icon: Package, title: 'Confirm', text: 'Accept a quotation and discuss the next steps with our team.' },
+  { icon: Truck, title: 'Delivery', text: 'Coordinate delivery with our team.' },
   { icon: Wrench, title: 'Installation', text: 'Arranged with our team after delivery.' },
 ]
 
@@ -15,7 +14,7 @@ export default function JourneyCard() {
     <div className="rounded-2xl border border-line bg-card p-6 shadow-sm sm:p-8">
       <h3 className="text-xl font-bold text-fg">Everything in one place</h3>
       <p className="mt-2 text-sm leading-6 text-fg-muted">
-        From your first enquiry to a running machine, every step lives in your account.
+        From your first enquiry to a running machine, our team can help with every step.
       </p>
 
       <ol className="relative mt-6 space-y-5">

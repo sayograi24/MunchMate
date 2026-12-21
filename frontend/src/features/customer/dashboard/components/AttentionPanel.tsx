@@ -86,10 +86,6 @@ function AttentionPanel({ items }: { items: AttentionItem[] }) {
             <Link to="/customer/quotations" className="font-medium text-accent hover:underline">
               View quotations
             </Link>
-            {' / '}
-            <Link to="/customer/orders" className="font-medium text-accent hover:underline">
-              orders
-            </Link>
           </p>
         </div>
       )}

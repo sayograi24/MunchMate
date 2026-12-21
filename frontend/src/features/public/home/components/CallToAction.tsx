@@ -4,8 +4,8 @@ import { Check, Wrench } from 'lucide-react'
 import Container from '../../../../components/layout/Container'
 
 const perks = [
-  'Track enquiries, quotations and orders in your account',
-  'Pay securely with Fonepay QR',
+  'Track enquiries and quotations in your account',
+  'Review and respond to quotations online',
   'Delivery and installation arranged for you',
 ]
 

@@ -24,15 +24,14 @@ when using the default same-origin API setup. See `.env.example` for the build v
   identity. This invalidates that admin's existing sessions. Back up the MFA key
   securely alongside the backup procedure so enrollments survive a database restore.
 - Set any approved public support details with `VITE_PUBLIC_CONTACT_EMAIL` and
-  `VITE_PUBLIC_CONTACT_PHONE`. Keep SMTP and Fonepay credentials in the backend environment.
+  `VITE_PUBLIC_CONTACT_PHONE`. Keep SMTP credentials in the backend environment. The customer workflow is enquiry and quotation based; online checkout is disabled.
 - Apply HSTS, `X-Content-Type-Options: nosniff`, and an appropriate Content Security
   Policy including `frame-ancestors 'none'` at the frontend host. Validate the policy against
   the actual site, API origin, and machine media before enforcing it.
 - Take a consistent SQLite backup, including recently committed changes. Use the
   SQLite backup API or `.backup` rather than copying an active WAL database file.
   Restore into an isolated location and verify data integrity before relying on it.
-- Run the merchant's UAT scenarios before switching Fonepay to production. Confirm
-  how the status response binds the settled amount to the signed QR reference.
+- Use the administrator payment history only for historical records. Do not configure online payment credentials for this deployment.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

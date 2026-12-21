@@ -37,13 +37,13 @@ function EnquiryItemCard({
           <p className="mt-1 text-sm text-fg-muted">Model: {machine.model_number}</p>
 
           <p className="mt-2 text-sm font-medium text-fg">
-            {formatNpr(machine.price_npr)}
+            From {formatNpr(machine.price_npr)}
             <span className="ml-1 font-normal text-fg-muted">per machine</span>
           </p>
 
           {quantity > 1 && (
             <p className="mt-1 text-sm text-fg-muted">
-              Subtotal:{' '}
+              Estimated subtotal:{' '}
               <span className="font-semibold text-fg">
                 {formatNpr(machine.price_npr * quantity)}
               </span>

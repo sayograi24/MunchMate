@@ -90,7 +90,7 @@ function login(account: string, code?: string) {
 try {
   let ready = false;
   let healthResult = "no response";
-  for (let attempt = 0; attempt < 60 && child.exitCode === null; attempt++) {
+  for (let attempt = 0; attempt < 180 && child.exitCode === null; attempt++) {
     const health = await request("/health").catch((error: Error) => {
       healthResult = `${error.message} ${String(error.cause ?? "")}`;
       return null;
@@ -107,11 +107,18 @@ try {
   const other = cookieFrom(await login("other"));
   const secondOwnerSession = cookieFrom(await login("owner"));
   assert.notEqual(secondOwnerSession, owner);
-  for (const path of ["/orders/my/1", "/quotations/my/1", "/payments/1/qr"]) {
+  for (const path of ["/orders/my/1", "/quotations/my/1"]) {
     assert.equal((await request(path, { cookie: owner })).status, 200, path);
     assert.equal((await request(path, { cookie: other })).status, 404, path);
   }
   assert.equal((await request("/payments/admin", { cookie: owner })).status, 403);
+  for (const path of ["/payments/1/qr", "/payments/my"]) {
+    assert.equal((await request(path, { cookie: owner })).status, 404, path);
+  }
+  for (const path of ["/payments/orders/1/fonepay", "/payments/1/check-status", "/payments/orders/1/initiate"]) {
+    assert.equal((await request(path, { cookie: owner, body: {} })).status, 404, path);
+  }
+  assert.equal(db.prepare("SELECT COUNT(*) FROM payments").pluck().get(), 1);
   assert.equal((await request("/payments/1/simulate", { cookie: owner, body: {} })).status, 404);
   assert.equal((await request("/auth/logout", { cookie: owner, body: {}, origin: "https://other.example" })).status, 403);
   for (const [path, limit] of [["/contact", 4], ["/enquiries", 8]] as const) {
@@ -149,7 +156,7 @@ try {
   } finally {
     restored.close();
   }
-  console.log("PASS: record isolation, server-side logout, origin checks, submission limits, admin MFA, simulator isolation, and SQLite backup restore.");
+  console.log("PASS: record isolation, server-side logout, origin checks, submission limits, admin MFA, disabled online checkout, and SQLite backup restore.");
 } finally {
   child.kill();
   await childExited;

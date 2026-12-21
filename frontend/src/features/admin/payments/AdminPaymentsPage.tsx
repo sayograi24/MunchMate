@@ -230,7 +230,7 @@ export default function AdminPaymentsPage() {
                 as="h2"
                 icon={<CreditCard className="h-7 w-7" aria-hidden="true" />}
                 title="No payments yet"
-                message="Payment attempts appear here after a customer starts paying for an order."
+                message="Historical records are retained here. Online checkout is disabled."
               />
             ) : (
               <>

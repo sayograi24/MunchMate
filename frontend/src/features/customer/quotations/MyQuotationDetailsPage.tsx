@@ -27,34 +27,6 @@ import { getQuotationStatus } from './quotationStatus'
 import { formatPaisa } from '../../../utils/quotationFormatters'
 import { formatDate } from '../../../utils/formatDate'
 import { usePageTitle } from '../../../utils/usePageTitle';
-import { getMyOrders } from '../../../services/api/orders.api'
-import type { MyOrderListItem } from '../orders/types/order.types'
-
-function QuotationOrders({ quotationId }: { quotationId: number }) {
-  const [orders, setOrders] = useState<MyOrderListItem[] | null>(null)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    let active = true
-    getMyOrders().then(({ orders }) => {
-      if (active) setOrders(orders.filter(order => order.quotation_id === quotationId))
-    }).catch(() => { if (active) setFailed(true) })
-    return () => { active = false }
-  }, [quotationId])
-  if (failed) return <p>Unable to load linked orders. <Link to="/customer/orders" className="underline">Check My orders</Link></p>
-  if (!orders) return <p role="status">Checking for orders…</p>
-  if (!orders.length) return <p>The Grab24 team can now create your order. Its details will appear here.</p>
-  return (
-    <ul className="mt-2 space-y-2">
-      {orders.map(order => (
-        <li key={order.id}>
-          <Link className="font-semibold underline" to={`/customer/orders/${order.id}`}>
-            View order {order.order_number}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 function MyQuotationDetailsPage() {
   usePageTitle("Quotation details");
@@ -395,7 +367,7 @@ function MyQuotationDetailsPage() {
 
                 <p className="mt-2 text-sm text-fg-muted">
                   {pendingDecision === 'accepted'
-                    ? 'Accepting confirms the items and prices shown above. The Grab24 team can then create your order.'
+                    ? 'Accepting confirms the items and prices shown above. The Grab24 team will contact you to arrange the next steps.'
                     : 'Are you sure you want to reject this quotation? This decision will be recorded.'}
                 </p>
 
@@ -430,7 +402,7 @@ function MyQuotationDetailsPage() {
             <p className="font-semibold">
               Your quotation has been accepted.
             </p>
-            <QuotationOrders key={quotation.id} quotationId={quotation.id} />
+            <p>Our team will contact you to arrange the next steps. There is no online checkout.</p>
           </div>
         )}
 

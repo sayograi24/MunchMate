@@ -7,11 +7,11 @@ export const contactFaqs = [
   },
   {
     question: 'How do I pay for a vending machine?',
-    answer: 'After you accept a quotation and confirm your order, you can pay with Fonepay QR from your Grab24 account.',
+    answer: 'After you accept a quotation, our team will contact you to discuss the next steps. We do not accept payments through this website.',
   },
   {
     question: 'Does Grab24 deliver and install vending machines?',
-    answer: 'Yes. Grab24 coordinates delivery and installation after your order is confirmed. You can follow progress from your account.',
+    answer: 'Yes. Grab24 coordinates delivery and installation after your order is confirmed. Our team will keep you informed.',
   },
 ]
 
@@ -50,7 +50,7 @@ export const publicPages: SeoPage[] = [
     path: '/contact',
     heading: 'Contact Grab24',
     title: 'Contact Grab24 and Vending Machine FAQs',
-    description: 'Contact Grab24 about vending machines, quotations or orders. Find answers about Fonepay QR payments, delivery and installation.',
+    description: 'Contact Grab24 about vending machines, quotations or orders. Find answers about enquiries, quotations, delivery and installation.',
   },
   {
     path: '/terms',

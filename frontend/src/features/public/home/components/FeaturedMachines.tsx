@@ -9,7 +9,17 @@ import { getMachines } from '../../../../services/api/machines.api'
 import type { Machine } from '../../machine-catalog/types/machine.types'
 import MachineCard from '../../machine-catalog/components/MachineCard'
 
-function FeaturedMachines() {
+type FeaturedMachinesProps = {
+  title?: string
+  description?: string
+  modelNumbers?: readonly string[]
+}
+
+function FeaturedMachines({
+  title = 'Featured machines',
+  description = 'Explore some of our available vending machines',
+  modelNumbers,
+}: FeaturedMachinesProps) {
   const [machines, setMachines] = useState<Machine[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -23,7 +33,11 @@ function FeaturedMachines() {
         setLoading(true)
         setError(false)
         const response = await getMachines()
-        if (!cancelled) setMachines(response.machines.slice(0, 4))
+        if (!cancelled) {
+          setMachines(modelNumbers
+            ? modelNumbers.flatMap((model) => response.machines.filter((machine) => machine.model_number === model))
+            : response.machines.slice(0, 4))
+        }
       } catch {
         if (!cancelled) setError(true)
       } finally {
@@ -35,16 +49,19 @@ function FeaturedMachines() {
     return () => {
       cancelled = true
     }
-  }, [retryCount])
+  }, [retryCount, modelNumbers])
+
+  const cardCount = modelNumbers?.length ?? (loading ? 3 : machines.length)
+  const gridClass = `grid gap-6 sm:grid-cols-2 ${cardCount <= 2 ? 'lg:grid-cols-2 mx-auto max-w-4xl' : cardCount === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`
 
   return (
     <section className="bg-surface py-16">
       <Container>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-3xl text-accent font-bold tracking-tight">Featured machines</h2>
+            <h2 className="text-3xl text-accent font-bold tracking-tight">{title}</h2>
             <p className="mt-2 text-fg-muted">
-              Explore some of our available vending machines
+              {description}
             </p>
           </div>
 
@@ -63,9 +80,9 @@ function FeaturedMachines() {
             <div
               role="status"
               aria-label="Loading featured machines"
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              className={gridClass}
             >
-              {[0, 1, 2].map((n) => (
+              {Array.from({ length: cardCount }, (_, n) => (
                 <div key={n} className="h-72 animate-pulse rounded-xl bg-hover" />
               ))}
             </div>
@@ -91,7 +108,7 @@ function FeaturedMachines() {
           )}
 
           {!loading && !error && machines.length > 0 && (
-            <div className={`grid gap-6 sm:grid-cols-2 ${machines.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+            <div className={gridClass}>
               {machines.map((machine) => (
                 <MachineCard key={machine.id} machine={machine} showFullPhoto />
               ))}

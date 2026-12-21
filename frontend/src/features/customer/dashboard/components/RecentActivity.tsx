@@ -40,7 +40,7 @@ function RecentActivity({ activities, refreshing, onRefresh }: RecentActivityPro
           <h2 id="activity-heading" className="font-semibold text-fg">
             Recent activity
           </h2>
-          <p className="text-sm text-fg-muted">Your latest enquiries, quotations and orders.</p>
+          <p className="text-sm text-fg-muted">Your latest enquiries and quotations.</p>
         </div>
 
         <Button variant="ghost" size="sm" onClick={onRefresh} disabled={refreshing}>
