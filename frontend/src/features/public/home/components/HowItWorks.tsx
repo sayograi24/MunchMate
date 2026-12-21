@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { ClipboardList, CreditCard, FileText, Search } from 'lucide-react'
+import { ClipboardList, MessageSquare, FileText, Search } from 'lucide-react'
 import Container from '../../../../components/layout/Container'
 
 type Step = { icon: LucideIcon; title: string; description: string }
@@ -21,9 +21,9 @@ const steps: Step[] = [
     description: 'Our team reviews your needs and prepares a quotation for you.',
   },
   {
-    icon: CreditCard,
-    title: 'Confirm your order',
-    description: 'Accept the quotation and pay. We then arrange delivery and installation.',
+    icon: MessageSquare,
+    title: 'Discuss the next steps',
+    description: 'Review and respond to your quotation. Our team will contact you to arrange delivery and installation.',
   },
 ]
 

@@ -70,11 +70,11 @@ function MachineSelector({
                   <p className="truncate text-xs text-fg-muted">
                     {machine.category_name} · Model {machine.model_number}
                   </p>
-                  <p className="mt-1 text-xs font-semibold text-fg sm:hidden">{formatNpr(machine.price_npr)}</p>
+                  <p className="mt-1 text-xs font-semibold text-fg sm:hidden">From {formatNpr(machine.price_npr)}</p>
                 </div>
 
                 <p className="hidden text-sm font-semibold text-fg sm:block">
-                  {formatNpr(machine.price_npr)}
+                  From {formatNpr(machine.price_npr)}
                 </p>
 
                 {added ? (

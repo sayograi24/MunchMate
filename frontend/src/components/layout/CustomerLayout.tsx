@@ -1,12 +1,9 @@
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import {
   ClipboardList,
-  CreditCard,
   ExternalLink,
   FileText,
   LayoutDashboard,
-  Package,
-  Truck,
   UserRound,
 } from 'lucide-react'
 
@@ -20,9 +17,6 @@ const links = [
   { to: '/customer', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/customer/enquiries', label: 'My enquiries', icon: ClipboardList },
   { to: '/customer/quotations', label: 'My quotations', icon: FileText },
-  { to: '/customer/orders', label: 'My orders', icon: Package },
-  { to: '/customer/payments', label: 'Payments', icon: CreditCard },
-  { to: '/customer/deliveries', label: 'Deliveries', icon: Truck },
   { to: '/customer/profile', label: 'My profile', icon: UserRound },
 ]
 

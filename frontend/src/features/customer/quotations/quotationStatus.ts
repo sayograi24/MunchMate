@@ -18,7 +18,7 @@ const quotationStatuses: Record<QuotationStatus, StatusInfo> = {
   },
   accepted: {
     label: 'Accepted',
-    hint: 'You accepted this quotation. An order has been created.',
+    hint: 'You accepted this quotation. Grab24 will contact you about the next steps.',
     tone: 'success',
   },
   rejected: {

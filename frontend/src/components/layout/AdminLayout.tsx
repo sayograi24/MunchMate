@@ -53,7 +53,7 @@ const groups = [
       { to: '/admin/enquiries', label: 'Enquiries', icon: ClipboardList },
       { to: '/admin/quotations', label: 'Quotations', icon: FileText },
       { to: '/admin/orders', label: 'Orders', icon: Package },
-      { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+      { to: '/admin/payments', label: 'Payment history', icon: CreditCard },
     ],
   },
   {

@@ -7,7 +7,7 @@ const operator = siteInfo.legalName ? `, operated by ${siteInfo.legalName},` : '
 export const privacySummary = [
   'We collect only what we need to handle quotations, orders, payments, delivery, installation and support.',
   'We do not sell your personal information.',
-  'Payments are handled by Fonepay. We never ask for your banking passwords, PINs or verification codes.',
+  'This website does not process online payments. We never ask for your banking passwords, PINs or verification codes.',
   'You can update your details in your profile, or contact us to ask about the information we hold.',
 ]
 
@@ -74,10 +74,10 @@ export const privacySections: LegalSection[] = [
     id: 'payments',
     title: 'Payments',
     blocks: [
-      'Online payments are handled by third-party payment providers such as Fonepay. They collect and process payment information under their own terms and privacy policies.',
+      'This website does not offer online payment processing.',
       'Our system keeps payment references, transaction identifiers, amounts and statuses so that we can verify payments and manage your orders.',
       {
-        note: 'Please pay only through the payment screen on our website or in your own banking app. Never send passwords, PINs or verification codes to us, including through our contact form.',
+        note: 'Contact our team directly for payment arrangements. Never send passwords, PINs or verification codes to us, including through our contact form.',
       },
     ],
   },
@@ -97,7 +97,7 @@ export const privacySections: LegalSection[] = [
       'We do not sell your personal information. We share it only when it is needed, and only what is needed, with:',
       {
         list: [
-          'payment providers, to process and verify payments',
+          'payment providers where applicable to arrangements made separately',
           'hosting, infrastructure and email providers that help us run the website and send notifications',
           'our delivery and installation staff or contractors, who need your name, phone number and address to complete a visit',
           'professional advisers such as accountants and lawyers',
@@ -142,7 +142,7 @@ export const privacySections: LegalSection[] = [
     id: 'third-parties',
     title: 'Third-party services and links',
     blocks: [
-      'Our website uses or links to third-party services, including payment providers and external websites. They work under their own terms and privacy policies, and we are not responsible for their content or practices. We encourage you to read their policies before you use them.',
+      'Our website uses or links to third-party services, including external websites. They work under their own terms and privacy policies, and we are not responsible for their content or practices. We encourage you to read their policies before you use them.',
     ],
   },
   {

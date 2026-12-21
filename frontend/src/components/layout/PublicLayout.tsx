@@ -13,6 +13,7 @@ import type { EnquiryDraft } from '../../features/public/enquiries/types/enquiry
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/machines', label: 'Vending Machines' },
+  { to: '/about', label: 'About Us' },
   { to: '/contact', label: 'Contact' },
 ]
 
@@ -87,7 +88,7 @@ function PublicLayout() {
             </Link>
 
             {/* Desktop menu */}
-            <div className="ml-auto hidden items-center gap-1 md:flex">
+            <div className="ml-auto hidden items-center gap-1 lg:flex">
               {links.map((l) => (
                 <NavLink key={l.to} to={l.to} end={l.end} className={navClass}>
                   {l.label}
@@ -102,7 +103,7 @@ function PublicLayout() {
                 <AccountDropdown key={pathname} />
               ) : (
                 !isLoading && (
-                  <span className="ml-2 hidden md:block">
+                  <span className="ml-2 hidden lg:block">
                     <Link to="/login" onClick={closeMenu} className={buttonStyles({ size: 'sm' })}>
                       Login
                     </Link>
@@ -117,7 +118,7 @@ function PublicLayout() {
                 aria-expanded={menuOpen}
                 aria-controls={menuOpen ? 'mobile-menu' : undefined}
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                className="shrink-0 rounded-md p-2.5 text-fg-muted hover:bg-hover hover:text-fg md:hidden"
+                className="shrink-0 rounded-md p-2.5 text-fg-muted hover:bg-hover hover:text-fg lg:hidden"
               >
                 {menuOpen ? (
                   <X className="h-6 w-6" />
@@ -131,7 +132,7 @@ function PublicLayout() {
 
         {/* Mobile menu panel */}
         {menuOpen && (
-          <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line md:hidden">
+          <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line lg:hidden">
             <Container className="flex flex-col gap-1 py-3">
               {links.map((l) => (
                 <NavLink

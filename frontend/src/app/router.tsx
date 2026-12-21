@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import PublicLayout from "../components/layout/PublicLayout";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
@@ -58,13 +58,11 @@ export const router = createBrowserRouter([
           {path: "quotations", lazy: async () => ({ Component: (await import('../features/customer/quotations/MyQuotationsPage')).default }) },
           { path: "quotations/:id", lazy: async () => ({ Component: (await import('../features/customer/quotations/MyQuotationDetailsPage')).default }) },
           
-          { path: 'orders', lazy: async () => ({ Component: (await import('../features/customer/orders/MyOrdersPage')).default }) },
-          { path: 'orders/:id', lazy: async () => ({ Component: (await import('../features/customer/orders/OrderDetailsPage')).default }) },
+          { path: 'orders/*', element: <Navigate to="/customer/quotations" replace /> },
 
-          { path: "payments", lazy: async () => ({ Component: (await import('../features/customer/payments/MyPaymentPage')).default }) },
+          { path: "payments/*", element: <Navigate to="/customer/quotations" replace /> },
           
-          { path: "deliveries", lazy: async () => ({ Component: (await import('../features/customer/deliveries/MyDeliveriesPage')).default }) },
-          { path: "deliveries/:id", lazy: async () => ({ Component: (await import('../features/customer/deliveries/DeliveryDetailsPage')).default }) },
+          { path: "deliveries/*", element: <Navigate to="/customer/quotations" replace /> },
 
           
           { path: "profile", lazy: async () => ({ Component: (await import('../features/customer/profile/MyProfilePage')).default }) },

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import axios from 'axios'
-import { ChevronRight, QrCode, SearchX, Truck } from 'lucide-react'
+import { ChevronRight, FileText, SearchX, Truck } from 'lucide-react'
 
 import { usePageTitle } from '../../../utils/usePageTitle';
 import { machineSeo, publicSiteOrigin, resolvePublicUrl } from '../../../config/seo'
@@ -19,7 +19,7 @@ import MachineEnquiryButton from './components/MachineEnquiryButton'
 import { formatSpecLabel, getKeyMachineSpecs, parseMachineSpecs } from './machineSpecs'
 
 const highlights = [
-  { icon: QrCode, text: 'Pay for your order with Fonepay QR' },
+  { icon: FileText, text: 'Request an itemised quotation' },
   { icon: Truck, text: 'Delivery and installation arranged' },
 ]
 
@@ -182,7 +182,7 @@ function MachineDetailsPage() {
 
         <div className="min-w-0 lg:col-start-2">
           <div className="rounded-xl border border-line bg-card p-5 shadow-sm">
-            <p className="text-sm text-fg-muted">Price</p>
+            <p className="text-sm text-fg-muted">Starting price</p>
             <p className="mt-1 text-3xl font-bold text-accent">{formatNpr(machine.price_npr)}</p>
             <p className="mt-1 text-xs text-fg-muted">
               The final amount is confirmed in your quotation.

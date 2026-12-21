@@ -9,7 +9,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "migrate": "tsx src/database/migrate.ts",
-    "admin:mfa": "tsx src/scripts/enroll-admin-mfa.ts"
+    "admin:mfa": "tsx src/scripts/enroll-admin-mfa.ts",
+    "catalogue:import": "tsx src/scripts/import-grab24-catalogue.ts"
   },
   "keywords": [],
   "author": "",

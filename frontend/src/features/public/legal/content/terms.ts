@@ -6,9 +6,9 @@ const operator = siteInfo.legalName ? `, operated by ${siteInfo.legalName}` : ''
 
 export const termsSummary = [
   'An enquiry is not an order. The price, specification and availability that apply to you are in your quotation.',
-  'You accept a quotation online to create an order. We reserve machines from stock once your full payment is confirmed.',
-  'A payment counts only after the payment provider confirms it, not when a QR code is shown or a transfer is started.',
-  'Delivery and installation are arranged with you after payment, and you can follow each step in your account.',
+  'You can accept a quotation online. Our team will contact you to arrange any purchase and stock reservation separately.',
+  'The website does not process payments. Payment arrangements are agreed separately with our team.',
+  'Delivery and installation are arranged separately with our team.',
 ]
 
 export const termsSections: LegalSection[] = [
@@ -28,7 +28,7 @@ export const termsSections: LegalSection[] = [
     id: 'account',
     title: 'Your account',
     blocks: [
-      'You need an account to request quotations, accept them and follow your orders. When you register and while you use the account, you agree to:',
+      'You need an account to request and respond to quotations. When you register and while you use the account, you agree to:',
       {
         list: [
           'give accurate and current contact, company and delivery information',
@@ -57,7 +57,7 @@ export const termsSections: LegalSection[] = [
       {
         list: [
           'A quotation is valid only until the date stated in it. After that date we may withdraw or change it.',
-          'You accept a quotation through your account. Accepting it tells us to create an order on the terms it states.',
+          'You accept a quotation through your account. Accepting it lets us know you wish to proceed; our team will contact you to agree the next steps.',
           'If a quotation is revised, we issue it as a new version. The new version replaces the earlier one only when you accept it.',
         ],
       },
@@ -78,10 +78,10 @@ export const termsSections: LegalSection[] = [
     blocks: [
       'Prices are in Nepalese rupees (NPR) unless the quotation says otherwise. Any tax, discount and delivery or installation charge is shown in your quotation or confirmed with you before you pay.',
       'Full payment is required before we reserve machines from stock for your order, unless we have agreed a different arrangement with you in writing.',
-      'Online payments are processed by third-party payment providers, including Fonepay where available. A payment is complete only when the payment provider has confirmed it to us. Showing a QR code, starting a payment or completing a transfer in your banking app does not by itself mark an order as paid.',
-      'You can check the status of a payment in your account. Please keep your payment reference and confirmation for your records.',
+      'This website does not accept online payments. Contact our team to agree separate payment arrangements.',
+      'Please contact our team with any payment questions and keep your payment reference and confirmation for your records.',
       {
-        note: 'Please do not pay the same order twice. If you are not sure whether a payment went through, check its status in your account or contact us with your payment reference first.',
+        note: 'Please do not pay the same order twice. If you are not sure whether a payment went through, contact us with your payment reference first.',
       },
     ],
   },
@@ -97,7 +97,7 @@ export const termsSections: LegalSection[] = [
     id: 'delivery',
     title: 'Delivery',
     blocks: [
-      'We arrange delivery after your payment is confirmed and your machines have been reserved. We will confirm the delivery date, address and any delivery charge with you, and you can follow the progress of each delivery in your account. A large order may be delivered in more than one shipment.',
+      'We arrange delivery after your payment is confirmed and your machines have been reserved. We will confirm the delivery date, address and any delivery charge with you, and our team will keep you informed. A large order may be delivered in more than one shipment.',
       'Dates we give are estimates unless we confirm them in writing. We are not responsible for delays caused by circumstances outside our reasonable control, such as road closures, severe weather or strikes.',
       'You are responsible for giving a correct and accessible delivery address and for having someone available to receive the delivery.',
       'Please inspect each machine when it is delivered. Tell us about visible damage or missing parts as soon as possible, and within any period stated in your delivery documents, and keep the packaging until we have confirmed the next step.',

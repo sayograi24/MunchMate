@@ -2,12 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ClipboardList,
-  CreditCard,
   FileText,
   HelpCircle,
   MessageSquare,
-  Package,
-  Truck,
   UserRound,
 } from 'lucide-react'
 
@@ -17,18 +14,14 @@ import ErrorMessage from '../../../components/ui/ErrorMessage'
 import Skeleton from '../../../components/ui/Skeleton'
 import { useDelayedVisible } from '../../../hooks/useDelayedVisible'
 import { getMyEnquiries } from '../../../services/api/enquiries.api'
-import { getMyOrders } from '../../../services/api/orders.api'
 import { getMyQuotations } from '../../../services/api/quotations.api'
 import { parseDbDate } from '../../../utils/formatDate'
-import { formatOrderAmount } from '../../../utils/orderFormatters'
 import { usePageTitle } from '../../../utils/usePageTitle';
 
 import type { MyEnquiryListItem } from '../../public/enquiries/types/enquiry.types'
-import type { MyOrderListItem } from '../orders/types/order.types'
 import type { MyQuotationListItem } from '../quotations/types/quotation.types'
 
 import { getEnquiryStatus, matchesFilter } from '../enquiries/enquiryStatus'
-import { getOrderStatus, needsPayment } from '../orders/orderStatus'
 import { getQuotationStatus, getValidity, isAwaitingResponse } from '../quotations/quotationStatus'
 
 import AttentionPanel, { type AttentionItem } from './components/AttentionPanel'
@@ -37,8 +30,8 @@ import StatCard from './components/StatCard'
 
 const quickActions = [
   { to: '/machines', label: 'Request a quotation', icon: ClipboardList },
-  { to: '/customer/payments', label: 'My payments', icon: CreditCard },
-  { to: '/customer/deliveries', label: 'My deliveries', icon: Truck },
+  { to: '/customer/enquiries', label: 'My enquiries', icon: ClipboardList },
+  { to: '/customer/quotations', label: 'My quotations', icon: FileText },
   { to: '/customer/profile', label: 'My profile', icon: UserRound },
 ]
 
@@ -49,7 +42,6 @@ export default function DashboardPage() {
   // null means "not loaded" (or this one request failed)
   const [enquiries, setEnquiries] = useState<MyEnquiryListItem[] | null>(null)
   const [quotations, setQuotations] = useState<MyQuotationListItem[] | null>(null)
-  const [orders, setOrders] = useState<MyOrderListItem[] | null>(null)
 
   const [loaded, setLoaded] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
@@ -63,10 +55,9 @@ export default function DashboardPage() {
 
     async function loadDashboard() {
       // allSettled: one failed request does not wipe the parts that loaded
-      const [enquiryResult, quotationResult, orderResult] = await Promise.allSettled([
+      const [enquiryResult, quotationResult] = await Promise.allSettled([
         getMyEnquiries(),
         getMyQuotations(),
-        getMyOrders(),
       ])
 
       if (cancelled) return
@@ -74,10 +65,9 @@ export default function DashboardPage() {
       // On a failed refresh, keep what we already had
       setEnquiries((prev) => (enquiryResult.status === 'fulfilled' ? enquiryResult.value.enquiries : prev))
       setQuotations((prev) => (quotationResult.status === 'fulfilled' ? quotationResult.value.quotations : prev))
-      setOrders((prev) => (orderResult.status === 'fulfilled' ? orderResult.value.orders : prev))
 
       setFailedCount(
-        [enquiryResult, quotationResult, orderResult].filter((r) => r.status === 'rejected').length
+        [enquiryResult, quotationResult].filter((r) => r.status === 'rejected').length
       )
       setLoaded(true)
       setRefreshing(false)
@@ -109,17 +99,8 @@ export default function DashboardPage() {
         }
       })
 
-    const orderItems: AttentionItem[] = (orders ?? []).filter(needsPayment).map((o) => ({
-      key: `order-${o.id}`,
-      icon: CreditCard,
-      title: 'Order waiting for payment',
-      detail: `${o.order_number} · ${formatOrderAmount(o.total_amount_paisa)}`,
-      to: `/customer/orders/${o.id}`,
-      action: 'View and pay',
-    }))
-
-    return [...quotationItems, ...orderItems]
-  }, [quotations, orders])
+    return quotationItems
+  }, [quotations])
 
   const activities = useMemo<ActivityItem[]>(() => {
     const fromEnquiries: ActivityItem[] = (enquiries ?? []).map((item) => {
@@ -150,32 +131,16 @@ export default function DashboardPage() {
       }
     })
 
-    const fromOrders: ActivityItem[] = (orders ?? []).map((item) => {
-      const status = getOrderStatus(item.status)
-      return {
-        key: `order-${item.id}`,
-        type: 'order',
-        title: 'Order created',
-        reference: item.order_number,
-        label: status.label,
-        tone: status.tone,
-        date: item.created_at,
-        to: `/customer/orders/${item.id}`,
-      }
-    })
-
-    return [...fromEnquiries, ...fromQuotations, ...fromOrders]
+    return [...fromEnquiries, ...fromQuotations]
       .sort((a, b) => parseDbDate(b.date).getTime() - parseDbDate(a.date).getTime())
       .slice(0, 5)
-  }, [enquiries, quotations, orders])
+  }, [enquiries, quotations])
 
   const inProgressEnquiries = (enquiries ?? []).filter((e) => matchesFilter(e.status, 'open')).length
   const awaitingQuotations = (quotations ?? []).filter((q) => isAwaitingResponse(q.status)).length
-  const activeOrders = (orders ?? []).filter((o) => o.status === 'confirmed' || o.status === 'processing').length
-  const awaitingPayment = (orders ?? []).filter(needsPayment).length
 
   const firstName = user?.name?.trim().split(/\s+/)[0]
-  const allFailed = loaded && failedCount === 3 && enquiries === null && quotations === null && orders === null
+  const allFailed = loaded && failedCount === 2 && enquiries === null && quotations === null
 
   return (
     <div className="space-y-8">
@@ -218,8 +183,8 @@ export default function DashboardPage() {
         <div role="status" aria-label="Loading your dashboard" className="min-h-[36rem]">
           {showSkeleton && (
             <div className="space-y-8">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[0, 1, 2, 3].map((n) => (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[0, 1].map((n) => (
                   <Skeleton key={n} className="h-40 rounded-xl" />
                 ))}
               </div>
@@ -247,7 +212,7 @@ export default function DashboardPage() {
             />
           )}
 
-          <section aria-label="Overview" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Overview" className="grid gap-4 sm:grid-cols-2">
             <StatCard
               title="Enquiries in progress"
               value={enquiries === null ? null : inProgressEnquiries}
@@ -262,21 +227,6 @@ export default function DashboardPage() {
               icon={FileText}
               to="/customer/quotations"
               highlight={awaitingQuotations > 0}
-            />
-            <StatCard
-              title="Active orders"
-              value={orders === null ? null : activeOrders}
-              description={`${orders?.length ?? 0} placed in total`}
-              icon={Package}
-              to="/customer/orders"
-            />
-            <StatCard
-              title="Awaiting payment"
-              value={orders === null ? null : awaitingPayment}
-              description="Orders that need payment"
-              icon={CreditCard}
-              to="/customer/payments"
-              highlight={awaitingPayment > 0}
             />
           </section>
 
@@ -329,7 +279,7 @@ export default function DashboardPage() {
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-fg-muted">
-                  Have a question about a quotation, an order or a delivery? Our team is happy to help.
+                  Have a question about an enquiry or a quotation? Our team is happy to help.
                 </p>
 
                 <Link

@@ -23,7 +23,6 @@ import installationRoutes from "./routes/installation.routes.js";
 import settingsRoutes from "./routes/settings.routes.js";
 import contactRoutes from "./routes/contact.routes.js";
 import { deliverQueuedEnquiryEmails } from "./services/enquiry-email-queue.js";
-import { reconcilePendingFonepayPayment } from "./services/payment.service.js";
 import { allowBrowserWrite } from "./middleware/browser-origin.middleware.js";
 
 // Create Express application
@@ -94,7 +93,6 @@ app.listen({ port: env.PORT, host }, (error) => {
   if (error) throw error;
   void deliverQueuedEnquiryEmails();
   setInterval(() => void deliverQueuedEnquiryEmails(), 15000).unref();
-  setInterval(() => void reconcilePendingFonepayPayment(), 30000).unref();
   console.log(`Server running on port ${env.PORT}`);
   console.log("Database path:", env.DB_PATH);
 });

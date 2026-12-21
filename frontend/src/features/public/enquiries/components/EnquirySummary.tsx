@@ -1,4 +1,4 @@
-import { ClipboardCheck, CreditCard, FileText, ShoppingBag } from 'lucide-react'
+import { ClipboardCheck, MessageSquare, FileText, ShoppingBag } from 'lucide-react'
 
 import Button from '../../../../components/ui/Button'
 import { formatNpr } from '../../../../utils/formatPrice'
@@ -16,7 +16,7 @@ interface EnquirySummaryProps {
 const nextSteps = [
   { icon: ClipboardCheck, text: 'We review your request' },
   { icon: FileText, text: 'You receive a quotation' },
-  { icon: CreditCard, text: 'Accept it and pay to confirm' },
+  { icon: MessageSquare, text: 'Respond to your quotation; our team follows up' },
 ]
 
 function EnquirySummary({ selected, submitting, checkingSession, isGuest, wrongAccount, error }: EnquirySummaryProps) {
@@ -68,7 +68,7 @@ function EnquirySummary({ selected, submitting, checkingSession, isGuest, wrongA
 
         <div className="mt-4 border-t border-line pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <p className="text-sm text-fg-muted">Estimated total</p>
+            <p className="text-sm text-fg-muted">Starting estimate</p>
             <p className="text-xl font-bold tabular-nums text-accent">{formatNpr(estimate)}</p>
           </div>
           <p className="mt-1 text-xs text-fg-muted">

@@ -59,7 +59,7 @@ const steps: ProcessStep[] = [
   {
     icon: CheckCircle2,
     title: 'Confirm',
-    description: 'Review your quotation, confirm your order and complete the payment process.',
+    description: 'Review your quotation and confirm your interest; our team will arrange the next steps.',
   },
   {
     icon: Truck,
@@ -105,7 +105,7 @@ function AboutPage() {
               </p>
 
               <p className="mt-4 leading-7 text-fg-muted">
-                Our process brings machine enquiries, quotations, orders, payments, delivery and
+                Our process brings machine enquiries, quotations, delivery and
                 installation coordination together in one customer experience.
               </p>
             </Reveal>
