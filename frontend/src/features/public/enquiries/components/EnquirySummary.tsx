@@ -1,7 +1,7 @@
 import { ClipboardCheck, MessageSquare, FileText, ShoppingBag } from 'lucide-react'
 
 import Button from '../../../../components/ui/Button'
-import { formatNpr } from '../../../../utils/formatPrice'
+import { formatNpr, formatStartingNpr } from '../../../../utils/formatPrice'
 import type { SelectedEnquiryItem } from '../types/enquiry.types'
 
 interface EnquirySummaryProps {
@@ -55,11 +55,11 @@ function EnquirySummary({ selected, submitting, checkingSession, isGuest, wrongA
                 <div className="min-w-0">
                   <p className="break-words font-medium text-fg">{machine.name}</p>
                   <p className="text-xs text-fg-muted">
-                    {item.quantity} × {formatNpr(machine.price_npr)}
+                    {item.quantity} × {formatStartingNpr(machine.price_npr)}
                   </p>
                 </div>
                 <p className="shrink-0 font-semibold tabular-nums text-fg">
-                  {formatNpr(machine.price_npr * item.quantity)}
+                  {formatStartingNpr(machine.price_npr * item.quantity)}
                 </p>
               </li>
             ))}
@@ -69,10 +69,10 @@ function EnquirySummary({ selected, submitting, checkingSession, isGuest, wrongA
         <div className="mt-4 border-t border-line pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="text-sm text-fg-muted">Starting estimate</p>
-            <p className="text-xl font-bold tabular-nums text-accent">{formatNpr(estimate)}</p>
+            <p className="text-xl font-bold tabular-nums text-accent">{selected.length ? formatStartingNpr(estimate) : formatNpr(0)}</p>
           </div>
           <p className="mt-1 text-xs text-fg-muted">
-            This is an estimate. The final price is confirmed in your quotation.
+            These are indicative starting prices. Final pricing depends on configuration and is confirmed in your quotation.
           </p>
         </div>
 

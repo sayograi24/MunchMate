@@ -2,7 +2,7 @@ import { Minus, Plus, Trash2 } from 'lucide-react'
 
 import Button from '../../../../components/ui/Button'
 import type { Machine } from '../../machine-catalog/types/machine.types'
-import { formatNpr } from '../../../../utils/formatPrice'
+import { formatStartingNpr } from '../../../../utils/formatPrice'
 
 interface EnquiryItemCardProps {
   machine: Machine
@@ -37,15 +37,15 @@ function EnquiryItemCard({
           <p className="mt-1 text-sm text-fg-muted">Model: {machine.model_number}</p>
 
           <p className="mt-2 text-sm font-medium text-fg">
-            From {formatNpr(machine.price_npr)}
+            From {formatStartingNpr(machine.price_npr)}
             <span className="ml-1 font-normal text-fg-muted">per machine</span>
           </p>
 
           {quantity > 1 && (
             <p className="mt-1 text-sm text-fg-muted">
-              Estimated subtotal:{' '}
+              Starting subtotal:{' '}
               <span className="font-semibold text-fg">
-                {formatNpr(machine.price_npr * quantity)}
+                {formatStartingNpr(machine.price_npr * quantity)}
               </span>
             </p>
           )}

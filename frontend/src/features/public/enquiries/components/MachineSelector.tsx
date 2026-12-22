@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Check, Package, Plus, Search } from 'lucide-react'
 
 import Button from '../../../../components/ui/Button'
-import { formatNpr } from '../../../../utils/formatPrice'
+import { formatStartingNpr } from '../../../../utils/formatPrice'
 import type { Machine } from '../../machine-catalog/types/machine.types'
 
 interface MachineSelectorProps {
@@ -70,11 +70,11 @@ function MachineSelector({
                   <p className="truncate text-xs text-fg-muted">
                     {machine.category_name} · Model {machine.model_number}
                   </p>
-                  <p className="mt-1 text-xs font-semibold text-fg sm:hidden">From {formatNpr(machine.price_npr)}</p>
+                  <p className="mt-1 text-xs font-semibold text-fg sm:hidden">From {formatStartingNpr(machine.price_npr)}</p>
                 </div>
 
                 <p className="hidden text-sm font-semibold text-fg sm:block">
-                  From {formatNpr(machine.price_npr)}
+                  From {formatStartingNpr(machine.price_npr)}
                 </p>
 
                 {added ? (
