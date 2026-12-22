@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Package } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { formatNpr } from '../../../../utils/formatPrice'
+import { formatStartingNpr } from '../../../../utils/formatPrice'
 import { getImageUrl } from '../../../../utils/imageUrl'
 import { getMachinePhotoClip } from './machinePhotoFrame'
 
@@ -61,7 +61,7 @@ function MachineCard({ machine, catalogueSearch, showFullPhoto = false }: Machin
 
           <div className="mt-auto pt-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-4">
-              <p className="whitespace-nowrap text-lg font-bold tabular-nums">From {formatNpr(machine.price_npr)}</p>
+              <p className="whitespace-nowrap text-lg font-bold tabular-nums">From {formatStartingNpr(machine.price_npr)}</p>
 
               <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-accent">
                 View details

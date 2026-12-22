@@ -10,7 +10,7 @@ import Button, { buttonStyles } from '../../../components/ui/Button'
 import Reveal from '../../../components/ui/Reveal'
 import { getMachineById } from '../../../services/api/machines.api'
 import { getImageUrl } from '../../../utils/imageUrl'
-import { formatNpr } from '../../../utils/formatPrice'
+import { formatStartingNpr } from '../../../utils/formatPrice'
 
 import type { Machine  } from '../machine-catalog/types/machine.types'
 
@@ -192,9 +192,9 @@ function MachineDetailsPage() {
         <Reveal delay={120} className="min-w-0 lg:col-start-2">
           <div className="rounded-xl border border-line bg-card p-5 shadow-sm">
             <p className="text-sm text-fg-muted">Starting price</p>
-            <p className="mt-1 text-3xl font-bold text-accent">{formatNpr(machine.price_npr)}</p>
+            <p className="mt-1 text-3xl font-bold text-accent">{formatStartingNpr(machine.price_npr)}</p>
             <p className="mt-1 text-xs text-fg-muted">
-              The final amount is confirmed in your quotation.
+              Final pricing depends on configuration and is confirmed in your quotation.
             </p>
 
             <div className="mt-5">
