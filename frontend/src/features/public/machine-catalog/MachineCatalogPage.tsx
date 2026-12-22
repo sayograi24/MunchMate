@@ -4,6 +4,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../../../utils/usePageTitle';
 import Container from '../../../components/layout/Container'
 import Button, { buttonStyles } from '../../../components/ui/Button'
+import Reveal from '../../../components/ui/Reveal'
 import { Boxes } from 'lucide-react'
 import PageHeader from '../../../components/layout/PageHeader'
 import { getMachineCategories, getMachines } from '../../../services/api/machines.api'
@@ -90,60 +91,67 @@ function MachineCatalogPage() {
 
   return (
     <>
-     
-      <PageHeader
-        align="left"
-        icon={Boxes}
-        title={<>Vending machine <span className="text-accent">catalogue</span></>}
-        description="Explore our vending machines and find the right model for your business."
-      />
+      
+      <Reveal distance={0} duration={400}>
+        <PageHeader
+          align="left"
+          icon={Boxes}
+          title={<>Vending machine <span className="text-accent">catalogue</span></>}
+          description="Explore our vending machines and find the right model for your business."
+        />
+      </Reveal>
 
       <Container className="py-8 sm:py-10">
-        {/* Compact toolbar */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <MachineSearch value={search} onChange={(value) => updateFilters(value, selectedCategory)} />
-          <MachineFilters
-            categories={categories}
-            value={selectedCategory}
-            onChange={(value) => updateFilters(search, value)}
-          />
+        
+        <Reveal delay={60} className="mb-6">
+          {/* Compact toolbar */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <MachineSearch value={search} onChange={(value) => updateFilters(value, selectedCategory)} />
+            <MachineFilters
+              categories={categories}
+              value={selectedCategory}
+              onChange={(value) => updateFilters(search, value)}
+            />
 
-          {!loading && !error && (
-            <div className="flex flex-wrap items-center justify-between gap-3 sm:ml-auto sm:justify-end">
-              <p className="text-sm text-fg-muted" role="status">
-                Showing {filteredMachines.length} of {machines.length}
-              </p>
-              {hasFilters && filteredMachines.length > 0 && (
-                <Button variant="ghost" size="sm" onClick={resetFilters}>Clear filters</Button>
-              )}
+            {!loading && !error && (
+              <div className="flex flex-wrap items-center justify-between gap-3 sm:ml-auto sm:justify-end">
+                <p className="text-sm text-fg-muted" role="status">
+                  Showing {filteredMachines.length} of {machines.length}
+                </p>
+                {hasFilters && filteredMachines.length > 0 && (
+                  <Button variant="ghost" size="sm" onClick={resetFilters}>Clear filters</Button>
+                )}
+              </div>
+            )}
+          </div>
+        </Reveal>
+
+        <Reveal delay={120}>
+          {loading ? (
+            <div
+              role="status"
+              aria-label="Loading machines"
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {[0, 1, 2, 3, 4, 5].map((n) => (
+                <div key={n} className="h-96 animate-pulse rounded-xl bg-hover" />
+              ))}
             </div>
+          ) : error ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-6 py-10 text-center dark:border-red-500/30 dark:bg-red-500/10"
+            >
+              <p className="font-medium text-red-700 dark:text-red-400">{error}</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <Button onClick={() => setRetryCount((count) => count + 1)}>Try again</Button>
+                <Link to="/contact" className={buttonStyles({ variant: 'secondary' })}>Contact Grab24</Link>
+              </div>
+            </div>
+          ) : (
+            <MachineGrid machines={filteredMachines} onReset={hasFilters ? resetFilters : undefined} catalogueSearch={catalogueSearch} />
           )}
-        </div>
-
-        {loading ? (
-          <div
-            role="status"
-            aria-label="Loading machines"
-            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {[0, 1, 2, 3, 4, 5].map((n) => (
-              <div key={n} className="h-96 animate-pulse rounded-xl bg-hover" />
-            ))}
-          </div>
-        ) : error ? (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-6 py-10 text-center dark:border-red-500/30 dark:bg-red-500/10"
-          >
-            <p className="font-medium text-red-700 dark:text-red-400">{error}</p>
-            <div className="mt-4 flex flex-wrap justify-center gap-3">
-              <Button onClick={() => setRetryCount((count) => count + 1)}>Try again</Button>
-              <Link to="/contact" className={buttonStyles({ variant: 'secondary' })}>Contact Grab24</Link>
-            </div>
-          </div>
-        ) : (
-          <MachineGrid machines={filteredMachines} onReset={hasFilters ? resetFilters : undefined} catalogueSearch={catalogueSearch} />
-        )}
+        </Reveal>
       </Container>
     </>
   )

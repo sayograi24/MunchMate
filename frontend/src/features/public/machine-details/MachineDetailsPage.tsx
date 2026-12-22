@@ -7,6 +7,7 @@ import { usePageTitle } from '../../../utils/usePageTitle';
 import { machineSeo, publicSiteOrigin, resolvePublicUrl } from '../../../config/seo'
 import Container from '../../../components/layout/Container'
 import Button, { buttonStyles } from '../../../components/ui/Button'
+import Reveal from '../../../components/ui/Reveal'
 import { getMachineById } from '../../../services/api/machines.api'
 import { getImageUrl } from '../../../utils/imageUrl'
 import { formatNpr } from '../../../utils/formatPrice'
@@ -154,6 +155,7 @@ function MachineDetailsPage() {
 
   return (
     <Container className="py-8 sm:py-10">
+      
       <nav aria-label="Breadcrumb" className="text-sm text-fg-muted">
         <ol className="flex flex-wrap items-center gap-1">
           <li><Link to="/" className="hover:text-accent">Home</Link></li>
@@ -165,22 +167,29 @@ function MachineDetailsPage() {
       </nav>
 
       <div className="mt-6 grid grid-cols-1 items-start gap-x-10 gap-y-5 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-        <header className="min-w-0 lg:col-start-2">
-          <p className="inline-block rounded-full bg-brand-red/10 px-3 py-1 text-xs font-semibold text-accent">
-            {machine.category_name}
-          </p>
+        
+        <Reveal delay={60} className="min-w-0 lg:col-start-2">
+          <header className="min-w-0">
+            <p className="inline-block rounded-full bg-brand-red/10 px-3 py-1 text-xs font-semibold text-accent">
+              {machine.category_name}
+            </p>
 
-          <h1 className="mt-3 break-words text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {machine.name}
-          </h1>
-          <p className="mt-2 text-fg-muted">Model: {machine.model_number}</p>
-        </header>
+            <h1 className="mt-3 break-words text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {machine.name}
+            </h1>
+            <p className="mt-2 text-fg-muted">Model: {machine.model_number}</p>
+          </header>
+        </Reveal>
+
 
         <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-1 lg:row-start-1 lg:row-span-2">
-          <MachineGallery key={machine.id} images={buildGalleryImages(machine)} />
+          
+          <Reveal distance={0} duration={400}>
+            <MachineGallery key={machine.id} images={buildGalleryImages(machine)} />
+          </Reveal>
         </div>
 
-        <div className="min-w-0 lg:col-start-2">
+        <Reveal delay={120} className="min-w-0 lg:col-start-2">
           <div className="rounded-xl border border-line bg-card p-5 shadow-sm">
             <p className="text-sm text-fg-muted">Starting price</p>
             <p className="mt-1 text-3xl font-bold text-accent">{formatNpr(machine.price_npr)}</p>
@@ -227,10 +236,13 @@ function MachineDetailsPage() {
               {machine.description || 'No description available.'}
             </p>
           </div>
-        </div>
+        </Reveal>
       </div>
 
-      <MachineSpecifications key={machine.id} specifications={machine.specifications} rows={specRows} />
+      
+      <Reveal>
+        <MachineSpecifications key={machine.id} specifications={machine.specifications} rows={specRows} />
+      </Reveal>
     </Container>
   )
 }
