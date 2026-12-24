@@ -5,11 +5,11 @@
     <link rel="icon" type="image/jpeg" href="/src/assets/images/logo.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Grab24</title>
-    <style>      
-      html { background: #ffffff; }
-      html.dark { background: #0b0b0c; }      
-      #root > nav,
-      #root > main { visibility: hidden; }
+    <style>
+      html { background: #ffffff; color: #111111; }
+      html.dark { background: #0b0b0c; color: #f5f5f5; }
+      [data-grab24-startup] { padding: 2rem; max-width: 42rem; margin: 12vh auto; font: 1rem/1.6 system-ui, sans-serif; }
+      [data-grab24-startup] a { color: inherit; text-decoration: underline; }
     </style>
     <script>
       try {
@@ -20,7 +20,7 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><main data-grab24-startup><h1>Grab24</h1><p>Loading the website. If it does not open, <a href="">reload this page</a>.</p><noscript>Please enable JavaScript to use the website.</noscript></main></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

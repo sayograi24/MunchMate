@@ -24,6 +24,7 @@ function PortalLoading() {
 }
 
 export const router = createBrowserRouter([
+  { path: "/admin/login", element: <LoginPage key="admin" portal="admin" /> },
   {
     element: <PublicLayout />,
     children: [

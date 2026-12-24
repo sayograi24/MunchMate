@@ -159,7 +159,7 @@ function AdminLayout() {
     setLogoutError(false)
     try {
       await logout()
-      navigate('/login', { replace: true })
+      navigate('/admin/login', { replace: true })
     } catch {
       setLogoutError(true)
     } finally {

@@ -1,9 +1,10 @@
 import { useState, type FormEventHandler } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
-import { CheckCircle2, Info } from 'lucide-react'
+import { CheckCircle2, Info, ShieldCheck } from 'lucide-react'
 import AuthShell from '../../../components/layout/AuthShell'
 import MachineArt from '../../../components/common/MachineArt'
+import Logo from '../../../components/common/Logo'
 
 import { useAuth } from '../../../app/providers/AuthProvider'
 import Button from '../../../components/ui/Button'
@@ -14,8 +15,9 @@ import { usePageTitle } from '../../../utils/usePageTitle'
 import { customerReturnPath } from '../customerReturnPath'
 
 
-function LoginPage() {
-  usePageTitle("Log in");
+function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
+  const isAdmin = portal === 'admin'
+  usePageTitle(isAdmin ? 'Admin sign in' : 'Log in');
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -43,7 +45,7 @@ function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      const user = await login({ email: email.trim(), password, code: needsCode ? code : undefined })
+      const user = await login({ email: email.trim(), password, portal, code: needsCode ? code : undefined })
 
       if (user.role === "Admin") {
         navigate("/admin", { replace: true });
@@ -80,21 +82,23 @@ function LoginPage() {
 
   return (
     <AuthShell
+      standalone={isAdmin}
       panel={
         <>
-          <MachineArt className="w-44" />
+          {isAdmin ? <ShieldCheck className="h-24 w-24" strokeWidth={1.5} aria-hidden="true" /> : <MachineArt className="w-44" />}
           <h2 className="mt-8 text-4xl font-extrabold leading-tight tracking-tight">
-            Good to see you again.
+            {isAdmin ? 'Grab24 administration' : 'Good to see you again.'}
           </h2>
           <p className="mt-4 text-lg text-white/90">
-            Log in to pick up where you left off.
+            {isAdmin ? 'Manage machines, customer enquiries and quotations securely.' : 'Log in to pick up where you left off.'}
           </p>
         </>
       }
     >
-      <h1 className="text-3xl font-extrabold tracking-tight">Log in</h1>
+      {isAdmin && <div className="mb-8 lg:hidden"><Logo /></div>}
+      <h1 className="text-3xl font-extrabold tracking-tight">{isAdmin ? 'Admin sign in' : 'Log in'}</h1>
       <p className="mt-2 text-sm text-fg-muted">
-        Use your {siteInfo.name} account.
+        {isAdmin ? 'Use your administrator account and authenticator.' : `Use your ${siteInfo.name} account.`}
       </p>
 
       {notice && (
@@ -110,7 +114,7 @@ function LoginPage() {
       {!notice && previousLocation && (
         <div className="mt-6 flex items-start gap-3 rounded-lg bg-surface-alt p-3 text-sm text-fg-muted">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>Please log in to continue.</p>
+          <p>{isAdmin ? 'Please sign in as an administrator to continue.' : 'Please log in to continue.'}</p>
         </div>
       )}
 
@@ -163,16 +167,20 @@ function LoginPage() {
         )}
 
         <Button type="submit" size="lg" fullWidth loading={isSubmitting} loadingText="Logging in...">
-          Log in
+          {isAdmin ? 'Sign in to admin' : 'Log in'}
         </Button>
       </form>
 
-      <p className="mt-8 text-center text-sm text-fg-muted">
+      {isAdmin ? (
+        <p className="mt-8 text-center text-sm text-fg-muted">
+          <Link to="/" className="font-semibold text-accent hover:underline">Back to website</Link>
+        </p>
+      ) : <p className="mt-8 text-center text-sm text-fg-muted">
         Don't have an account?{' '}
         <Link to="/register" state={state} className="font-semibold text-accent hover:underline">
           Create an account
         </Link>
-      </p>
+      </p>}
     </AuthShell>
   )
 }

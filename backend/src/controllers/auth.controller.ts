@@ -13,6 +13,7 @@ const loginSchema = z.object({
   email: z.string().trim().email("Please provide a valid email"),
   password: z.string().min(1, "Password is required"),
   code: z.string().regex(/^\d{6}$/).optional(),
+  portal: z.enum(["admin", "customer"]).optional(),
 });
 
 export async function login(req: Request, res: Response) {
@@ -28,7 +29,7 @@ export async function login(req: Request, res: Response) {
             });
         }
 
-        const { email, password, code } = result.data;
+        const { email, password, code, portal } = result.data;
 
             // Find user and role in SQLite
             const user = db.prepare(`
@@ -66,7 +67,7 @@ export async function login(req: Request, res: Response) {
             // Compare submitted password with stored hash
             const passwordMatches = await bcrypt.compare(password, user.password_hash);
 
-            if (!passwordMatches) {
+            if (!passwordMatches || (portal === "admin" && user.role !== "Admin") || (portal === "customer" && user.role !== "Customer")) {
                 return res.status(401).json({
                     success: false,
                     message: "Invalid email or password",

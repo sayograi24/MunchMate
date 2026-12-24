@@ -22,7 +22,7 @@ function ProtectedRoute({ requiredRole }: ProtectedRouteProps) {
   // Redirect users who are not logged in
   if (!user) {
     return (
-      <Navigate to="/login" replace
+      <Navigate to={requiredRole === "Admin" ? "/admin/login" : "/login"} replace
         state={{ from: location }}
       />
     );
