@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run as ubuntu after updating main. This release requires no schema changes.
+# Run as ubuntu after updating main.
 set -euo pipefail
 cd /var/www/munchmate
 test "$(id -un)" = ubuntu
@@ -26,6 +26,7 @@ chmod 755 "$stage"
 VITE_SITE_URL=https://grab24vendings.com SEO_CATALOG_API_URL=http://127.0.0.1:5000/api/machines npm run build -- --outDir "$stage"
 test -s "$stage/index.html"
 test -s "$stage/spa.html"
+(cd ../backend && npm run migrate)
 pm2 restart grab24-api
 curl --retry 8 --retry-connrefused --retry-delay 1 --max-time 10 -fsS http://127.0.0.1:5000/api/health
 previous="$stage-previous"

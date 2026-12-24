@@ -1,5 +1,7 @@
 
 import { Router } from "express"; // Import the Router class from the Express library
+import rateLimit from "express-rate-limit";
+import { requestReset, resetPassword } from "../controllers/recovery.controller.js";
 import { env } from "../config/env.js";
 import { db } from "../database/connection.js";
 import { login } from "../controllers/auth.controller.js";
@@ -22,6 +24,12 @@ router.use((_req, res, next) => {
 
 // Public route POST /api/auth/login
 router.post("/login", loginRateLimiter, login);
+const recoveryLimit = (limit: number) => rateLimit({
+  windowMs: 15 * 60_000, limit, standardHeaders: "draft-8", legacyHeaders: false,
+  message: { success: false, message: "Too many attempts. Try again in 15 minutes." },
+});
+router.post("/forgot-password", recoveryLimit(5), requestReset);
+router.post("/reset-password", recoveryLimit(10), resetPassword);
 // for customer registration
 router.post("/register", registrationRateLimiter, registerCustomer);
 

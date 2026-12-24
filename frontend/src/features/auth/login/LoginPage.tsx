@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2, Info, ShieldCheck, Smartphone } from 'lucide-r
 import AuthShell from '../../../components/layout/AuthShell'
 import MachineArt from '../../../components/common/MachineArt'
 import AuthenticatorCode from './AuthenticatorCode'
+import PasswordRecovery from './PasswordRecovery'
 import Logo from '../../../components/common/Logo'
 
 import { useAuth } from '../../../app/providers/AuthProvider'
@@ -22,6 +23,7 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const [recovery, setRecovery] = useState(() => new URLSearchParams(location.hash.slice(1)).get('reset'))
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -104,6 +106,10 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
       }
     >
       {isAdmin && <div className="mb-8 lg:hidden"><Logo /></div>}
+      {recovery !== null ? (
+        <PasswordRecovery portal={portal} token={recovery} initialEmail={email}
+          onBack={() => setRecovery(null)} />
+      ) : <>
       {needsCode && (
         <div className="mb-5 flex items-center gap-3 text-sm font-semibold text-fg-muted">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-success-bg text-success"><Smartphone className="h-6 w-6" aria-hidden="true" /></span>
@@ -166,6 +172,12 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Enter your password"
         />
+        <div className="text-right">
+          <button type="button" disabled={isSubmitting} className="text-sm font-semibold text-accent hover:underline"
+            onClick={() => { setPassword(''); setError(''); setRecovery('') }}>
+            Forgot password?
+          </button>
+        </div>
         </>}
 
         {needsCode && (
@@ -204,6 +216,7 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
           Create an account
         </Link>
       </p>}
+      </>}
     </AuthShell>
   )
 }

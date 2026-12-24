@@ -35,7 +35,7 @@ export function sendEnquiryNotification(enquiry: NonNullable<ReturnType<typeof g
   return sendAdminEmail(enquiry.email, `Grab24 enquiry ${enquiry.enquiry_number}`, body);
 }
 
-function createMailTransport() {
+export function createMailTransport() {
   return nodemailer.createTransport({
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,
