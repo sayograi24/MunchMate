@@ -4,6 +4,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../../../utils/usePageTitle';
 import Container from '../../../components/layout/Container'
 import Button, { buttonStyles } from '../../../components/ui/Button'
+import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 import Reveal from '../../../components/ui/Reveal'
 import { Boxes } from 'lucide-react'
 import PageHeader from '../../../components/layout/PageHeader'
@@ -14,6 +15,9 @@ import type { Machine, MachineCategory } from './types/machine.types'
 import MachineSearch from './components/MachineSearch'
 import MachineFilters from './components/MachineFilters'
 import MachineGrid from './components/MachineGrid'
+
+// Only show the spinner if loading takes longer than this, so fast loads don't flash it
+const SPINNER_DELAY_MS = 300
 
 function MachineCatalogPage() {
   usePageTitle("Vending machine catalogue");
@@ -29,6 +33,7 @@ function MachineCatalogPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
+  const [spinnerDelayPassed, setSpinnerDelayPassed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -60,6 +65,20 @@ function MachineCatalogPage() {
       cancelled = true
     }
   }, [retryCount])
+
+  // Start a timer while loading; the spinner only appears once it fires
+  useEffect(() => {
+    if (!loading) return
+
+    const timer = window.setTimeout(() => setSpinnerDelayPassed(true), SPINNER_DELAY_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+      setSpinnerDelayPassed(false)
+    }
+  }, [loading])
+
+  const showSpinner = loading && spinnerDelayPassed
 
   const filteredMachines = useMemo(() => {
     const searchTerm = search.trim().toLowerCase()
@@ -128,14 +147,14 @@ function MachineCatalogPage() {
 
         <Reveal delay={120}>
           {loading ? (
-            <div
-              role="status"
-              aria-label="Loading machines"
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {[0, 1, 2, 3, 4, 5].map((n) => (
-                <div key={n} className="h-96 animate-pulse rounded-xl bg-hover" />
-              ))}
+            
+            <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3">
+              {showSpinner && (
+                <>
+                  <LoadingSpinner size="lg" label="Loading machines" />
+                  <p className="text-sm text-fg-muted" aria-hidden="true">Loading machines…</p>
+                </>
+              )}
             </div>
           ) : error ? (
             <div

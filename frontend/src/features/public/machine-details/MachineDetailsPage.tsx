@@ -7,6 +7,7 @@ import { usePageTitle } from '../../../utils/usePageTitle';
 import { machineSeo, publicSiteOrigin, resolvePublicUrl } from '../../../config/seo'
 import Container from '../../../components/layout/Container'
 import Button, { buttonStyles } from '../../../components/ui/Button'
+import LoadingSpinner from '../../../components/ui/LoadingSpinner' // adjust to where it lives
 import Reveal from '../../../components/ui/Reveal'
 import { getMachineById } from '../../../services/api/machines.api'
 import { getImageUrl } from '../../../utils/imageUrl'
@@ -18,6 +19,9 @@ import MachineGallery, { type GalleryImage } from './components/MachineGallery'
 import MachineSpecifications from './components/MachineSpecifications'
 import MachineEnquiryButton from './components/MachineEnquiryButton'
 import { formatSpecLabel, getKeyMachineSpecs, parseMachineSpecs } from './machineSpecs'
+
+// Only show the spinner if loading takes longer than this, so fast loads don't flash it
+const SPINNER_DELAY_MS = 300
 
 const highlights = [
   { icon: FileText, text: 'Request an itemised quotation' },
@@ -70,6 +74,7 @@ function MachineDetailsPage() {
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
+  const [spinnerDelayPassed, setSpinnerDelayPassed] = useState(false)
 
   const detailSeo = useMemo(() => {
     if (machine && machine.id === Number(machineId)) {
@@ -121,17 +126,30 @@ function MachineDetailsPage() {
     }
   }, [machineId, retryCount])
 
+  // Start a timer while loading; the spinner only appears once it fires.
+  // Keep this above the early returns so hooks always run in the same order.
+  useEffect(() => {
+    if (!loading) return
+
+    const timer = window.setTimeout(() => setSpinnerDelayPassed(true), SPINNER_DELAY_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+      setSpinnerDelayPassed(false)
+    }
+  }, [loading])
+
   if (loading) {
+    // Reserve space so the page doesn't jump; the spinner appears after a short delay
     return (
       <Container className="py-10">
-        <div role="status" aria-label="Loading machine details" className="grid gap-10 lg:grid-cols-2">
-          <div className="aspect-[4/3] animate-pulse rounded-xl bg-hover" />
-          <div className="space-y-4">
-            <div className="h-5 w-24 animate-pulse rounded bg-hover" />
-            <div className="h-9 w-3/4 animate-pulse rounded bg-hover" />
-            <div className="h-5 w-1/3 animate-pulse rounded bg-hover" />
-            <div className="h-40 animate-pulse rounded-xl bg-hover" />
-          </div>
+        <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+          {spinnerDelayPassed && (
+            <>
+              <LoadingSpinner size="lg" label="Loading machine details" />
+              <p className="text-sm text-fg-muted" aria-hidden="true">Loading machine details…</p>
+            </>
+          )}
         </div>
       </Container>
     )
