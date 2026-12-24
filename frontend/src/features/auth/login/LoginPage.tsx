@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios'
 import { ArrowLeft, CheckCircle2, Info, ShieldCheck, Smartphone } from 'lucide-react'
 import AuthShell from '../../../components/layout/AuthShell'
 import MachineArt from '../../../components/common/MachineArt'
+import AuthenticatorCode from './AuthenticatorCode'
 import Logo from '../../../components/common/Logo'
 
 import { useAuth } from '../../../app/providers/AuthProvider'
@@ -24,7 +25,8 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [code, setCode] = useState('')
+  const [digits, setDigits] = useState<string[]>(() => Array(6).fill(''))
+  const code = digits.join('')
   const [needsCode, setNeedsCode] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -48,7 +50,7 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
     try {
       const user = await login({ email: email.trim(), password, portal, code: needsCode ? code : undefined })
       setPassword('')
-      setCode('')
+      setDigits(Array(6).fill(''))
 
       if (user.role === "Admin") {
         navigate("/admin", { replace: true });
@@ -61,7 +63,7 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
           const serverMessage = err.response?.data?.message
           if (err.response?.data?.code === 'ADMIN_MFA_REQUIRED') {
             setNeedsCode(true)
-            setCode('')
+            setDigits(Array(6).fill(''))
             // The first MFA challenge is the expected next step, not a login error.
             if (needsCode) setError(serverMessage || 'That code did not match. Try a fresh code from your authenticator.')
             return
@@ -150,7 +152,7 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
           onChange={(event) => {
             setEmail(event.target.value)
             setNeedsCode(false)
-            setCode('')
+            setDigits(Array(6).fill(''))
           }}
           placeholder="you@example.com"
         />
@@ -167,20 +169,7 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
         </>}
 
         {needsCode && (
-          <Input
-            label="Six-digit authenticator code"
-            hint="On iPhone, open Passwords → Codes, or use Google/Microsoft Authenticator. The code changes every 30 seconds. If it expires, enter a fresh one."
-            autoFocus
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            readOnly={isSubmitting}
-            pattern="[0-9]{6}"
-            required
-            className="text-center text-2xl font-semibold tracking-[0.4em] tabular-nums"
-            placeholder="000000"
-            value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-          />
+          <AuthenticatorCode key={error ? "retry" : "entry"} digits={digits} onChange={setDigits} readOnly={isSubmitting} />
         )}
 
         {error && (
@@ -199,7 +188,7 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
           <Button type="button" variant="ghost" fullWidth disabled={isSubmitting} onClick={() => {
             setNeedsCode(false)
             setPassword('')
-            setCode('')
+            setDigits(Array(6).fill(''))
             setError('')
           }}><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to sign in</Button>
         )}
