@@ -103,7 +103,7 @@ function MyQuotationDetailsPage() {
 
       setQuotation(response.quotation)
       setPendingDecision(null)
-    } catch (error) {
+    } catch {
       // The backend may reject a decision if the quotation
       // has already received a response or changed status.
       setDecisionError(

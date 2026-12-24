@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
@@ -57,7 +58,7 @@ function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    void loadSettings();
+    return scheduleLoad(loadSettings);
   }, [loadSettings]);
 
   // Update business information locally before saving.

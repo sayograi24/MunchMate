@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -139,7 +140,7 @@ function EnquiriesPage() {
   }
 
   useEffect(() => {
-    void loadEnquiries();
+    return scheduleLoad(loadEnquiries);
   }, []);
 
   const filteredEnquiries = useMemo(() => {

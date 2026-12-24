@@ -1,7 +1,6 @@
 import {
-  createContext,
-  useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -20,27 +19,18 @@ import type {
   RegisterInput,
 } from "../../types/auth.types";
 
+import { AuthContext } from "./AuthProvider";
+
 const AUTH_CHANNEL_NAME = "grab24-auth";
 
 type AuthMessage = {
   type: "SESSION_CHANGED";
 };
 
-interface AuthContextType {
-  user: AuthUser | null;
-  isLoading: boolean;
-  isAuthenticated: boolean;
-  login: (input: LoginInput) => Promise<AuthUser>;
-  logout: () => Promise<void>;
-  register: (input: RegisterInput) => Promise<AuthUser>;
-  clearSession: () => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const authChannel = useRef<BroadcastChannel | null>(null);
 
   // Check the existing login session when the app starts.
   useEffect(() => {
@@ -60,7 +50,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+    // Cross-tab updates are optional in browsers that restrict storage APIs.
+    let channel: BroadcastChannel;
+    try {
+      channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+    } catch {
+      return;
+    }
+    authChannel.current = channel;
 
     channel.onmessage = async (event: MessageEvent<AuthMessage>) => {
       if (event.data?.type !== "SESSION_CHANGED") return;
@@ -78,18 +75,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     return () => {
+      authChannel.current = null;
       channel.close();
     };
   }, []);
 
   function notifyOtherTabs() {
-    const channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
-
-    channel.postMessage({
+    authChannel.current?.postMessage({
       type: "SESSION_CHANGED",
     });
-
-    channel.close();
   }
 
   function clearSession(): void {
@@ -108,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return response.user;
   }
-  
+
   async function register(input: RegisterInput): Promise<AuthUser> {
     await registerRequest(input);
 
@@ -145,15 +139,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-// Custom hook for accessing authentication.
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
-
-  return context;
 }

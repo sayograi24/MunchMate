@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Archive,
@@ -295,7 +296,7 @@ function ContactMessagesPage() {
   }, [])
 
   useEffect(() => {
-    void loadMessages()
+    return scheduleLoad(loadMessages)
   }, [loadMessages])
 
   function reload() {

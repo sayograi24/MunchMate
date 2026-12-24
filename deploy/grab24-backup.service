@@ -1,0 +1,12 @@
+[Unit]
+Description=Create and verify a Grab24 SQLite snapshot
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+UMask=0077
+WorkingDirectory=/var/www/munchmate/backend
+ExecStart=/usr/bin/node dist/scripts/backup.js
+NoNewPrivileges=true
+PrivateTmp=true

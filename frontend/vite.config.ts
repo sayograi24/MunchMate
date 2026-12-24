@@ -21,6 +21,16 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     define: { 'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiBase) },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('/node_modules/react-dom/')) return 'react-dom'
+            if (id.includes('/node_modules/recharts/')) return 'charts'
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         '/api': backend.origin,

@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Boxes, RefreshCw, SearchX } from 'lucide-react'
 
@@ -70,7 +71,7 @@ export default function AdminInventoryPage() {
   }, [])
 
   useEffect(() => {
-    void loadInventoryData()
+    return scheduleLoad(loadInventoryData)
   }, [loadInventoryData])
 
   // Search first, so the status chip counts follow the search box

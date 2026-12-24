@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -79,7 +80,7 @@ function StaffPage() {
   }, []);
 
   useEffect(() => {
-    void loadData();
+    return scheduleLoad(loadData);
   }, [loadData]);
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import PublicLayout from "../components/layout/PublicLayout";
-import LoadingSpinner from "../components/ui/LoadingSpinner";
+import PortalLoading from "./PortalLoading";
 
 //Public Pages
 import HomePage from "../features/public/home/HomePage";
@@ -18,10 +18,6 @@ import TermsPage from "../features/public/legal/TermsPage";
 import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 import LoginPage from "../features/auth/login/LoginPage";
 import RegisterPage from "../features/auth/register/RegisterPage";
-
-function PortalLoading() {
-  return <div className="grid min-h-screen place-items-center bg-surface"><LoadingSpinner label="Loading portal" /></div>;
-}
 
 export const router = createBrowserRouter([
   { path: "/admin/login", element: <LoginPage key="admin" portal="admin" /> },

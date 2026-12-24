@@ -18,7 +18,7 @@ type NotificationResult =
 export function sendContactNotification(contact: ContactNotification) {
   return sendAdminEmail(
     contact.email,
-    `MunchMate contact message #${contact.id}`,
+    `Grab24 contact message #${contact.id}`,
     `From: ${contact.name} <${contact.email}>\n\n${contact.message}`,
   );
 }
@@ -35,6 +35,24 @@ export function sendEnquiryNotification(enquiry: NonNullable<ReturnType<typeof g
   return sendAdminEmail(enquiry.email, `Grab24 enquiry ${enquiry.enquiry_number}`, body);
 }
 
+function createMailTransport() {
+  return nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_PORT === 465,
+    requireTLS: env.SMTP_PORT !== 465,
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 30000,
+    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+  });
+}
+
+export async function verifyMailTransport() {
+  if (!env.SMTP_USER || !env.SMTP_PASS) throw new Error("SMTP credentials missing");
+  await createMailTransport().verify();
+}
+
 async function sendAdminEmail(replyTo: string | null, subject: string, text: string): Promise<NotificationResult> {
   const recipient = env.CONTACT_NOTIFICATION_EMAIL ?? env.SMTP_USER;
 
@@ -44,16 +62,7 @@ async function sendAdminEmail(replyTo: string | null, subject: string, text: str
   }
 
   try {
-    const transport = nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      secure: env.SMTP_PORT === 465,
-      connectionTimeout: 15000,
-      greetingTimeout: 15000,
-      socketTimeout: 30000,
-      auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-    });
-
+    const transport = createMailTransport();
     await transport.sendMail({
       from: env.SMTP_USER,
       to: recipient,

@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Grab24 database backup
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Asia/Kathmandu
+Persistent=true
+
+[Install]
+WantedBy=timers.target

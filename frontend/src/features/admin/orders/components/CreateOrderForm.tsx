@@ -69,12 +69,7 @@ export default function CreateOrderForm({ initialQuotationId = '' }: { initialQu
   }, [quotationsReload, initialQuotationId])
 
   useEffect(() => {
-    if (!quotationId) {
-      setQuotationData(null)
-      setQuantities({})
-      setItemsError('')
-      return
-    }
+    if (!quotationId) return
 
     let active = true
 
@@ -282,7 +277,13 @@ export default function CreateOrderForm({ initialQuotationId = '' }: { initialQu
               <Select
                 label="Quotation"
                 value={quotationId}
-                onChange={(event) => setQuotationId(event.target.value)}
+                onChange={(event) => {
+                  setQuotationId(event.target.value)
+                  setQuotationData(null)
+                  setQuantities({})
+                  setItemsError('')
+                  setLoadingItems(Boolean(event.target.value))
+                }}
                 disabled={submitting || Boolean(initialQuotationId)}
                 placeholder="Choose a quotation"
                 options={(quotations ?? []).map((quotation) => ({

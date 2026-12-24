@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { PackageOpen, Plus, Trash2 } from 'lucide-react'
 
 import Button from '../../../../components/ui/Button'
@@ -42,7 +42,9 @@ export default function QuotationForm({
   onCancel,
 }: Props) {
   const [enquiryId, setEnquiryId] = useState(String(quotation?.enquiry_id ?? source?.id ?? ''))
-  const [items, setItems] = useState<FormItem[]>(() => (source?.items ?? []).flatMap(item => {
+  const [items, setItems] = useState<FormItem[]>(() => quotation?.items?.map(({ machine_model_id, quantity, description, unit_price_paisa }) => ({
+    machine_model_id, quantity, description, unit_price_paisa,
+  })) ?? (source?.items ?? []).flatMap(item => {
     const model = machines.find(machine => machine.id === item.machine_model_id)
     return model ? [{
       machine_model_id: model.id, quantity: item.quantity,
@@ -54,19 +56,6 @@ export default function QuotationForm({
   const [validUntil, setValidUntil] = useState((quotation?.valid_until ?? '').slice(0, 10))
   const [terms, setTerms] = useState(quotation?.terms ?? '')
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (quotation?.items) {
-      setItems(
-        quotation.items.map((item) => ({
-          machine_model_id: item.machine_model_id,
-          quantity: item.quantity,
-          description: item.description,
-          unit_price_paisa: item.unit_price_paisa,
-        }))
-      )
-    }
-  }, [quotation])
 
   const subtotal = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity * item.unit_price_paisa, 0),

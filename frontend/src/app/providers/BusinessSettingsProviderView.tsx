@@ -1,7 +1,6 @@
+import { scheduleLoad } from '../../utils/scheduleLoad'
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useState,
   type ReactNode,
@@ -9,28 +8,12 @@ import {
 
 import { api } from "../../lib/api";
 
-export interface BusinessInformation {
-  business_name: string;
-  business_email: string;
-  business_phone: string;
-  business_address: string;
-}
+import { BusinessSettingsContext, type BusinessInformation } from "./BusinessSettingsContext";
 
 interface PublicBusinessSettingsResponse {
   success: boolean;
   business: BusinessInformation;
 }
-
-interface BusinessSettingsContextType {
-  business: BusinessInformation | null;
-  loading: boolean;
-  error: string | null;
-  refreshBusiness: () => Promise<void>;
-  updateBusiness: (information: BusinessInformation) => void;
-}
-
-const BusinessSettingsContext =
-  createContext<BusinessSettingsContextType | undefined>(undefined);
 
 interface BusinessSettingsProviderProps {
   children: ReactNode;
@@ -72,7 +55,7 @@ export function BusinessSettingsProvider({
   }, []);
 
   useEffect(() => {
-    void refreshBusiness();
+    return scheduleLoad(refreshBusiness);
   }, [refreshBusiness]);
 
   return (
@@ -88,16 +71,4 @@ export function BusinessSettingsProvider({
       {children}
     </BusinessSettingsContext.Provider>
   );
-}
-
-export function useBusinessSettings() {
-  const context = useContext(BusinessSettingsContext);
-
-  if (!context) {
-    throw new Error(
-      "useBusinessSettings must be used inside BusinessSettingsProvider"
-    );
-  }
-
-  return context;
 }

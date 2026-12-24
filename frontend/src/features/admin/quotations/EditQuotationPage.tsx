@@ -208,6 +208,7 @@ export default function EditQuotationPage() {
 
       <div className="mt-8">
         <QuotationForm
+          key={quotation.id}
           quotation={quotation}
           enquiries={[]}
           machines={machines}

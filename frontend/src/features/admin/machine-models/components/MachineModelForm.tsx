@@ -1,5 +1,5 @@
 
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Braces, Package } from 'lucide-react'
 
 import Button from '../../../../components/ui/Button'
@@ -162,10 +162,6 @@ function ImageBox({
 }) {
   const [failed, setFailed] = useState(false)
 
-  useEffect(() => {
-    setFailed(false)
-  }, [url])
-
   return (
     <div
       className={`flex items-center justify-center overflow-hidden bg-surface-alt ${className}`}
@@ -207,14 +203,6 @@ function MachineModelForm({
   )
   const [formError, setFormError] = useState('')
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
-
-  // Synchronize form values when machine details finish loading.
-  useEffect(() => {
-    if (!initialMachine) return
-
-    setValues(toFormValues(initialMachine))
-    setSlugManuallyEdited(true)
-  }, [initialMachine])
 
   function updateField<K extends keyof FormValues>(
     field: K,
@@ -535,7 +523,7 @@ function MachineModelForm({
             </p>
 
             <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
-              <ImageBox url={imageUrl} className="h-32" />
+              <ImageBox key={imageUrl} url={imageUrl} className="h-32" />
 
               <div className="p-4">
                 {categoryName && (

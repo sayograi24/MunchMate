@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useId, useState } from 'react'
 import { ImagePlus, LoaderCircle, Star, Trash2, X } from 'lucide-react'
 
 import Button from '../../../../components/ui/Button'
@@ -20,6 +20,16 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
+function FilePreview({ file }: { file: File }) {
+  const preview = useCallback((node: HTMLImageElement | null) => {
+    if (!node) return
+    const url = URL.createObjectURL(file)
+    node.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+  return <img ref={preview} alt={file.name} className="h-full w-full object-cover" />
+}
+
 function MachineImageGallery({
   images = [],
   onFilesChange,
@@ -30,25 +40,9 @@ function MachineImageGallery({
   const inputId = useId()
 
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
-  const [previews, setPreviews] = useState<string[]>([])
   const [error, setError] = useState('')
   const [busyImageId, setBusyImageId] = useState<number | null>(null)
   const [currentImages, setCurrentImages] = useState<MachineImage[]>(images)
-
-    // Update currentImages when the images prop changes
-    useEffect(() => {
-        setCurrentImages(images)
-    }, [images])
-
-  // Create and clean up temporary browser preview URLs.
-  useEffect(() => {
-    const urls = selectedFiles.map((file) => URL.createObjectURL(file))
-    setPreviews(urls)
-
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url))
-    }
-  }, [selectedFiles])
 
   const remainingSlots = Math.max( 0,
         MAX_IMAGES - currentImages.length - selectedFiles.length,
@@ -290,13 +284,7 @@ function MachineImageGallery({
                 className="overflow-hidden rounded-lg border border-line bg-surface"
               >
                 <div className="relative aspect-[4/3] bg-surface-alt">
-                  {previews[index] && (
-                    <img
-                      src={previews[index]}
-                      alt={file.name}
-                      className="h-full w-full object-cover"
-                    />
-                  )}
+                  <FilePreview file={file} />
                   <button
                     type="button"
                     onClick={() => removeSelectedFile(index)}

@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -57,7 +58,7 @@ export default function AdminPaymentsPage() {
   }, [])
 
   useEffect(() => {
-    void loadPayments()
+    return scheduleLoad(loadPayments)
   }, [loadPayments])
 
   function reload() {

@@ -5,7 +5,7 @@ import "./index.css";
 import "@fontsource-variable/inter";
 
 import App from "../src/app/App";
-import { BusinessSettingsProvider } from "../src/app/providers/BusinessSettingsContext";
+import { BusinessSettingsProvider } from "../src/app/providers/BusinessSettingsProviderView";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

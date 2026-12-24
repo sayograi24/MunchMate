@@ -239,7 +239,9 @@ export default function InstallationDetailsPage() {
     if (!installation || installation.status !== 'pending') return
 
     let cancelled = false
-    void loadAvailableItems(() => cancelled)
+    queueMicrotask(() => {
+      if (!cancelled) void loadAvailableItems(() => cancelled)
+    })
 
     return () => {
       cancelled = true

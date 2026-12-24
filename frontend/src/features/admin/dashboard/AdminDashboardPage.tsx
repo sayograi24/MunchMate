@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 
@@ -46,7 +47,7 @@ export default function AdminDashboardPage() {
   }, [])
 
   useEffect(() => {
-    void loadDashboard()
+    return scheduleLoad(loadDashboard)
   }, [loadDashboard])
 
   function reload() {

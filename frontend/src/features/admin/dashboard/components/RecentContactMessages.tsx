@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../../utils/scheduleLoad'
 
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Mail, RefreshCw } from "lucide-react";
@@ -43,7 +44,7 @@ export default function RecentContactMessages() {
   }, []);
 
   useEffect(() => {
-    void loadMessages();
+    return scheduleLoad(loadMessages);
   }, [loadMessages]);
 
   const newMessages = messages.filter(

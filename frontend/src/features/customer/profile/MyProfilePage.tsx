@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -150,7 +151,7 @@ export default function MyProfilePage() {
   }
 
   useEffect(() => {
-    void fetchProfile()
+    return scheduleLoad(fetchProfile)
   }, [])
 
   function startEditing() {

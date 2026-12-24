@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Boxes, CheckCircle2, EyeOff, Plus, RefreshCw, SearchX } from 'lucide-react'
 import ConfirmDialog from '../../../components/ui/ConfirmDialog'
@@ -55,7 +56,7 @@ function MachineModelsPage() {
   }, [])
 
   useEffect(() => {
-    void loadData()
+    return scheduleLoad(loadData)
   }, [loadData])
 
   const filteredMachines = useMemo(() => {

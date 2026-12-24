@@ -69,7 +69,7 @@ export default function CreateInstallationPage() {
     }
   }, [reloadKey])
 
-  const options = deliveries ?? []
+  const options = useMemo(() => deliveries ?? [], [deliveries])
 
   const selectedDelivery = useMemo(
     () => options.find((delivery) => String(delivery.id) === selectedDeliveryId) ?? null,

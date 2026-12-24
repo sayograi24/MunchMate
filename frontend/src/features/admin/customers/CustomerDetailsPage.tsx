@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -150,7 +151,7 @@ function CustomerDetailsPage() {
   }, [id])
 
   useEffect(() => {
-    void loadCustomer()
+    return scheduleLoad(loadCustomer)
   }, [loadCustomer])
 
   const showSkeleton = useDelayedVisible(isLoading)

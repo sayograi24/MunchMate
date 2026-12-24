@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Users,
@@ -59,7 +60,7 @@ function CustomersPage() {
   }, []);
 
   useEffect(() => {
-    void loadData();
+    return scheduleLoad(loadData);
   }, [loadData]);
 
   const filteredCustomers = useMemo(() => {

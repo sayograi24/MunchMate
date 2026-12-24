@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../../utils/scheduleLoad'
 import { useEffect, useMemo, useState } from 'react'
 import {
   CheckCircle2,
@@ -114,7 +115,7 @@ function MachineCategoriesPage() {
   }
 
   useEffect(() => {
-    void loadCategories()
+    return scheduleLoad(loadCategories)
   }, [])
 
   // While the dialog is open, the page behind it does not scroll

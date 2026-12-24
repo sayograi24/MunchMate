@@ -4,14 +4,16 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsx src/scripts/launch-security.integration-test.ts && tsx src/scripts/operations.integration-test.ts",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "migrate": "tsx src/database/migrate.ts",
     "admin:mfa": "tsx src/scripts/enroll-admin-mfa.ts",
     "admin:reset-password": "tsx src/scripts/reset-admin-password.ts",
-    "catalogue:import": "tsx src/scripts/import-grab24-catalogue.ts"
+    "catalogue:import": "tsx src/scripts/import-grab24-catalogue.ts",
+    "ops:email": "node dist/scripts/check-email.js",
+    "ops:backup": "node dist/scripts/backup.js"
   },
   "keywords": [],
   "author": "",
