@@ -1,7 +1,7 @@
 import { useState, type FormEventHandler } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
-import { CheckCircle2, Info, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Info, ShieldCheck, Smartphone } from 'lucide-react'
 import AuthShell from '../../../components/layout/AuthShell'
 import MachineArt from '../../../components/common/MachineArt'
 import Logo from '../../../components/common/Logo'
@@ -41,11 +41,14 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault()
+    if (isSubmitting || (needsCode && code.length !== 6)) return
     setError('')
     setIsSubmitting(true)
 
     try {
       const user = await login({ email: email.trim(), password, portal, code: needsCode ? code : undefined })
+      setPassword('')
+      setCode('')
 
       if (user.role === "Admin") {
         navigate("/admin", { replace: true });
@@ -59,6 +62,9 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
           if (err.response?.data?.code === 'ADMIN_MFA_REQUIRED') {
             setNeedsCode(true)
             setCode('')
+            // The first MFA challenge is the expected next step, not a login error.
+            if (needsCode) setError(serverMessage || 'That code did not match. Try a fresh code from your authenticator.')
+            return
           }
 
           if (status === 429) {
@@ -96,12 +102,25 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
       }
     >
       {isAdmin && <div className="mb-8 lg:hidden"><Logo /></div>}
-      <h1 className="text-3xl font-extrabold tracking-tight">{isAdmin ? 'Admin sign in' : 'Log in'}</h1>
+      {needsCode && (
+        <div className="mb-5 flex items-center gap-3 text-sm font-semibold text-fg-muted">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-success-bg text-success"><Smartphone className="h-6 w-6" aria-hidden="true" /></span>
+          Step 2 of 2 · Security verification
+        </div>
+      )}
+      <h1 className="text-3xl font-extrabold tracking-tight">{needsCode ? 'Enter verification code' : isAdmin ? 'Admin sign in' : 'Log in'}</h1>
       <p className="mt-2 text-sm text-fg-muted">
-        {isAdmin ? 'Use your administrator account and authenticator.' : `Use your ${siteInfo.name} account.`}
+        {needsCode ? 'Open the authenticator app on your phone and enter the current six-digit code for Grab24.' : isAdmin ? 'Use your administrator account and authenticator.' : `Use your ${siteInfo.name} account.`}
       </p>
 
-      {notice && (
+      {needsCode && (
+        <div role="status" className="mt-6 flex items-start gap-3 rounded-lg border border-success-line bg-success-bg p-3 text-sm">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+          <div className="min-w-0"><p className="font-semibold text-fg">Password verified</p><p className="break-all text-fg-muted">{email.trim()}</p></div>
+        </div>
+      )}
+
+      {!needsCode && notice && (
         <div
           role="status"
           className="mt-6 flex items-start gap-3 rounded-lg border border-success-line bg-success-bg p-3 text-sm"
@@ -111,7 +130,7 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
         </div>
       )}
 
-      {!notice && previousLocation && (
+      {!needsCode && !notice && previousLocation && (
         <div className="mt-6 flex items-start gap-3 rounded-lg bg-surface-alt p-3 text-sm text-fg-muted">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>{isAdmin ? 'Please sign in as an administrator to continue.' : 'Please log in to continue.'}</p>
@@ -119,10 +138,12 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
       )}
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        {!needsCode && <>
         <Input
           label="Email address"
           type="email"
           autoComplete="email"
+          disabled={isSubmitting}
           required
           maxLength={254}
           value={email}
@@ -134,28 +155,33 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
           placeholder="you@example.com"
         />
 
-        {needsCode && (
-          <Input
-            label="Authenticator code"
-            autoFocus
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            pattern="[0-9]{6}"
-            required
-            maxLength={6}
-            value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-          />
-        )}
-
         <PasswordInput
           label="Password"
           autoComplete="current-password"
+          disabled={isSubmitting}
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Enter your password"
         />
+        </>}
+
+        {needsCode && (
+          <Input
+            label="Six-digit authenticator code"
+            hint="On iPhone, open Passwords → Codes, or use Google/Microsoft Authenticator. The code changes every 30 seconds. If it expires, enter a fresh one."
+            autoFocus
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            readOnly={isSubmitting}
+            pattern="[0-9]{6}"
+            required
+            className="text-center text-2xl font-semibold tracking-[0.4em] tabular-nums"
+            placeholder="000000"
+            value={code}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+          />
+        )}
 
         {error && (
           <p
@@ -166,9 +192,17 @@ function LoginPage({ portal = 'customer' }: { portal?: 'admin' | 'customer' }) {
           </p>
         )}
 
-        <Button type="submit" size="lg" fullWidth loading={isSubmitting} loadingText="Logging in...">
-          {isAdmin ? 'Sign in to admin' : 'Log in'}
+        <Button type="submit" size="lg" fullWidth loading={isSubmitting} disabled={needsCode && code.length !== 6} loadingText={needsCode ? 'Verifying code...' : 'Logging in...'}>
+          {needsCode ? 'Verify & sign in' : isAdmin ? 'Sign in to admin' : 'Log in'}
         </Button>
+        {needsCode && (
+          <Button type="button" variant="ghost" fullWidth disabled={isSubmitting} onClick={() => {
+            setNeedsCode(false)
+            setPassword('')
+            setCode('')
+            setError('')
+          }}><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to sign in</Button>
+        )}
       </form>
 
       {isAdmin ? (
