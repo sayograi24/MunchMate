@@ -6,11 +6,12 @@ type AuthShellProps = {
   panel: ReactNode
   children: ReactNode
   contentWidth?: string
+  standalone?: boolean
 }
 
-function AuthShell({ panel, children, contentWidth = 'max-w-md' }: AuthShellProps) {
+function AuthShell({ panel, children, contentWidth = 'max-w-md', standalone = false }: AuthShellProps) {
   return (
-    <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-2">
+    <div className={`grid ${standalone ? "min-h-screen" : "min-h-[calc(100vh-4rem)]"} lg:grid-cols-2`}>
       {/* Brand panel: desktop only */}
       <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand-red to-brand-dark text-white lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
         <div

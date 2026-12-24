@@ -58,7 +58,7 @@ function ChangePasswordForm() {
       // Clear local auth state and notify other open tabs.
       clearSession();
 
-      navigate("/login", {
+      navigate("/admin/login", {
         replace: true,
         state: {
           message: "Password changed successfully. Please log in again.",

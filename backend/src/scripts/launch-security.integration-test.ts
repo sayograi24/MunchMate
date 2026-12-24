@@ -83,8 +83,8 @@ function cookieFrom(response: Response) {
   return cookie.split(";", 1)[0]!;
 }
 
-function login(account: string, code?: string) {
-  return request("/auth/login", { body: { email: `${account}@example.test`, password, code } });
+function login(account: string, code?: string, portal: "admin" | "customer" = account === "admin" ? "admin" : "customer") {
+  return request("/auth/login", { body: { email: `${account}@example.test`, password, code, portal } });
 }
 
 try {
@@ -101,6 +101,11 @@ try {
   }
   assert.ok(ready, `Health check: ${healthResult}. Server exit: ${child.exitCode}. ${stderr}`);
   assert.equal((await request("/auth/me")).status, 401);
+  for (const [account, portal] of [["owner", "admin"], ["admin", "customer"]] as const) {
+    const rejected = await login(account, undefined, portal);
+    assert.equal(rejected.status, 401);
+    assert.equal(rejected.headers.get("set-cookie"), null);
+  }
   assert.equal((await login("admin")).status, 403);
 
   const owner = cookieFrom(await login("owner"));
@@ -146,6 +151,19 @@ try {
   assert.equal((await request("/payments/admin", { cookie: adminCookie })).status, 200);
   assert.equal((await login("admin", code)).status, 401);
 
+  const mfaBefore = db.prepare("SELECT * FROM admin_mfa WHERE user_id = ?").get(admin.lastInsertRowid);
+  const newPassword = randomBytes(24).toString("hex");
+  const reset = spawnSync(process.execPath, ["--import", "tsx", "src/scripts/reset-admin-password.ts", "admin@example.test"], {
+    input: newPassword, encoding: "utf8",
+  });
+  assert.equal(reset.status, 0, reset.stderr);
+  const updated = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(admin.lastInsertRowid) as { password_hash: string };
+  assert.equal(await bcrypt.compare(newPassword, updated.password_hash), true);
+  assert.equal(await bcrypt.compare(password, updated.password_hash), false);
+  assert.deepEqual(db.prepare("SELECT * FROM admin_mfa WHERE user_id = ?").get(admin.lastInsertRowid), mfaBefore);
+  assert.equal((await request("/auth/me", { cookie: adminCookie })).status, 401);
+  assert.equal((await request("/auth/me", { cookie: secondOwnerSession })).status, 200);
+
   const backupPath = join(fixture, "restored.db");
   await db.backup(backupPath);
   const restored = new Database(backupPath, { readonly: true });
@@ -156,7 +174,7 @@ try {
   } finally {
     restored.close();
   }
-  console.log("PASS: record isolation, server-side logout, origin checks, submission limits, admin MFA, disabled online checkout, and SQLite backup restore.");
+  console.log("PASS: record isolation, server-side logout, origin checks, submission limits, portal role isolation, admin MFA, admin password reset, disabled online checkout, and SQLite backup restore.");
 } finally {
   child.kill();
   await childExited;

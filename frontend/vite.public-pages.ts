@@ -4,7 +4,7 @@ import {
   seoHead, siteName, type SeoPage,
 } from './src/config/seo.ts'
 
-const privatePaths = ['/login', '/register', '/enquiries/new', '/admin', '/customer']
+const privatePaths = ['/login', '/register', '/enquiries/new', '/admin', '/admin/login', '/customer']
 const nav = '<nav aria-label="Main"><a href="/">Grab24</a> · <a href="/machines">Machines</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></nav>'
 
 function renderPage(template: string, page: SeoPage, origin: string | undefined, machines: SeoPage[]) {
@@ -28,7 +28,7 @@ function renderPage(template: string, page: SeoPage, origin: string | undefined,
   return template
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page.title)} | ${siteName}</title>`)
     .replace('</head>', () => `${seoHead(metadata, origin)}\n</head>`)
-    .replace('<div id="root"></div>', () => `<div id="root">${content}</div>`)
+    .replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${content}</div>`)
 }
 
 async function loadMachinePages(endpoint: string | undefined, imageOrigin: string | undefined) {
