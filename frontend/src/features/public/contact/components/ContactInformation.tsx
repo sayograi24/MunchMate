@@ -3,13 +3,12 @@ import { ArrowRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { buttonStyles } from "../../../../components/ui/Button";
-import { useBusinessSettings } from "../../../../app/providers/BusinessSettingsContext";
+import { useBusinessSettings, usePublicContact } from "../../../../app/providers/BusinessSettingsContext";
 import { siteInfo } from "../../../../config/site";
 
 function ContactInformation() {
   const { business, loading, error, refreshBusiness } = useBusinessSettings();
-  const phone = business?.business_phone?.trim() || siteInfo.phone;
-  const email = business?.business_email?.trim() || siteInfo.email;
+  const { phone, email, phoneHref, emailHref } = usePublicContact();
 
   const rows = [
     {
@@ -22,13 +21,13 @@ function ContactInformation() {
       icon: Phone,
       title: "Phone",
       value: phone,
-      href: phone ? `tel:${phone.replace(/\s/g, "")}` : undefined,
+      href: phoneHref,
     },
     {
       icon: Mail,
       title: "Email",
       value: email,
-      href: email ? `mailto:${email}` : undefined,
+      href: emailHref,
     },
     {
       icon: Clock,

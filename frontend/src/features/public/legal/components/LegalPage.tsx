@@ -18,6 +18,7 @@ import Container from '../../../../components/layout/Container'
 import PageHeader from '../../../../components/layout/PageHeader'
 import Button, { buttonStyles } from '../../../../components/ui/Button'
 import { siteInfo } from '../../../../config/site'
+import { usePublicContact } from '../../../../app/providers/BusinessSettingsContext'
 
 import type { LegalBlock, LegalSection } from '../types/legal.types'
 
@@ -145,19 +146,20 @@ function Block({ block }: { block: LegalBlock }) {
 }
 
 function ContactCard() {
+  const { phone, email, phoneHref, emailHref } = usePublicContact()
   const rows = [
     { icon: MapPin, label: 'Address', value: siteInfo.address, href: undefined },
     {
       icon: Phone,
       label: 'Phone',
-      value: siteInfo.phone,
-      href: siteInfo.phone ? `tel:${siteInfo.phone.replace(/\s/g, '')}` : undefined,
+      value: phone,
+      href: phoneHref,
     },
     {
       icon: Mail,
       label: 'Email',
-      value: siteInfo.email,
-      href: siteInfo.email ? `mailto:${siteInfo.email}` : undefined,
+      value: email,
+      href: emailHref,
     },
     { icon: Clock, label: 'Hours', value: siteInfo.hours, href: undefined },
   ].filter((row) => row.value)

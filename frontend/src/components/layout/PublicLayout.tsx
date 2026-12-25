@@ -6,6 +6,7 @@ import ThemeToggle from '../ui/ThemeToggle'
 import Container from './Container'
 import Logo from '../common/Logo'
 import { useAuth } from '../../app/providers/AuthProvider'
+import { usePublicContact } from '../../app/providers/BusinessSettingsContext'
 import AccountDropdown from './AccountDropdown'
 import { customerReturnPath } from '../../features/auth/customerReturnPath'
 import type { EnquiryDraft } from '../../features/public/enquiries/types/enquiry.types'
@@ -97,6 +98,7 @@ function mobileNavClass({ isActive }: { isActive: boolean }) {
 }
 
 function PublicLayout() {
+  const { phone, email, phoneHref, emailHref } = usePublicContact()
   const { user, isLoading } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -231,7 +233,13 @@ function PublicLayout() {
       {/* Footer */}
       <footer className="border-t border-line bg-surface-alt">
         <Container className="flex flex-col items-center justify-between gap-4 py-5 text-sm text-fg-muted md:flex-row">
-          <p>© {new Date().getFullYear()} Grab24. All rights reserved.</p>
+          <div className="min-w-0 text-center md:text-left">
+            <div className="mb-1 flex flex-wrap justify-center gap-x-4 gap-y-1 md:justify-start">
+              <a className={footerLinkClass} href={phoneHref}>{phone}</a>
+              <a className={`${footerLinkClass} break-all`} href={emailHref}>{email}</a>
+            </div>
+            <p>© {new Date().getFullYear()} Grab24. All rights reserved.</p>
+          </div>
 
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
             <nav aria-label="Footer">

@@ -19,7 +19,8 @@ sudo systemctl daemon-reload
 sudo systemctl start grab24-backup.service
 sudo systemctl enable --now grab24-backup.timer
 systemctl list-timers grab24-backup.timer
-npm run ops:email || echo 'WARNING: Review backend SMTP configuration and rerun npm run ops:email.'
+node --input-type=module -e 'import "dotenv/config"; if (process.env.APP_ORIGIN !== "https://grab24vendings.com") throw Error("Check APP_ORIGIN for password reset links")'
+npm run ops:email || { echo 'Release stopped before migration. Check backend SMTP configuration.'; exit 1; }
 cd ../frontend
 stage=$(mktemp -d "$PWD/.release-XXXXXXXX")
 chmod 755 "$stage"
@@ -36,6 +37,6 @@ if ! mv -T "$stage" dist; then
   exit 1
 fi
 echo "Previous frontend retained at $previous"
-for route in / /admin/login/ /api/health /api/machines; do
+for route in / /contact /login /admin/login/ /api/health /api/machines /api/settings/public; do
   curl --resolve grab24vendings.com:443:127.0.0.1 -fsSL --max-time 15 -o /dev/null -w "$route %{http_code}\n" "https://grab24vendings.com$route"
 done

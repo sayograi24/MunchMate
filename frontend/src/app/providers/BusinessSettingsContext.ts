@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { siteInfo } from "../../config/site";
 export interface BusinessInformation {
   business_name: string;
   business_email: string;
@@ -27,4 +28,16 @@ export function useBusinessSettings() {
   }
 
   return context;
+}
+
+export function usePublicContact() {
+  const { business } = useBusinessSettings();
+  const phone = business?.business_phone?.trim() || siteInfo.phone;
+  const email = business?.business_email?.trim() || siteInfo.email;
+  const number = phone.replace(/\s/g, "");
+  return {
+    phone, email,
+    phoneHref: `tel:${/^9\d{9}$/.test(number) ? "+977" : ""}${number}`,
+    emailHref: `mailto:${email}`,
+  };
 }
